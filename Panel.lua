@@ -308,7 +308,8 @@ end
 
 local function ItemRowInit(row, data)
     row.itemID = data.item
-    row.Chance:SetText(data.chance and ((data.chance >= 10 and "%d%%" or "%.1f%%"):format(data.chance)) or "")
+    -- Whole percents, rounded; a chance under 1% still shows as 1%.
+    row.Chance:SetText(data.chance and ("%d%%"):format(math.max(1, math.floor(data.chance + 0.5))) or "")
     row.Icon:SetTexture(C_Item.GetItemIconByID(data.item))
     row.Name:SetText(RETRIEVING_ITEM_INFO or "")
     row.Name:SetTextColor(1, 1, 1)
