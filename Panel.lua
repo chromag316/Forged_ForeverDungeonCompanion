@@ -555,8 +555,6 @@ local function ShowDungeons(show)
     showDungeons = show
     questsTab:SetChecked(not show)
     dungeonsTab:SetChecked(show)
-    questsTab.Icon:SetDesaturated(show)
-    dungeonsTab.Icon:SetDesaturated(not show)
     panel:SetShown(show)
     if show then
         local current = ns.CurrentDungeon()
@@ -570,15 +568,15 @@ local function ShowDungeons(show)
     end
 end
 
--- Icon tabs like the game's own (LFGParentFrameRightTabMixin in
--- Blizzard_GroupFinder_VanillaStyle): the icon cropped and filling the tab.
--- The inactive tab's icon is grey.
+-- Icon tabs like the game's other side tabs: the icon fills the tab
+-- (SetFillToInterior's default 50 px, clipped to the tab by the template's
+-- mask), so its own border is cut away. Inactive tabs keep their colours.
 local function CreateTab(tooltip, icon)
     local tab = CreateFrame("Frame", nil, QuestMapFrame, "LargeSideTabButtonTemplate")
     tab.tooltipText = tooltip
     tab:SetFrameLevel(QuestMapFrame:GetFrameLevel() + 30)
     tab.Icon:SetTexture(icon)
-    tab:SetFillToInterior(true, 30)
+    tab:SetFillToInterior(true)
     return tab
 end
 
