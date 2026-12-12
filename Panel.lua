@@ -480,8 +480,19 @@ local function SetupPanel()
     panel:EnableMouse(true) -- keeps clicks from reaching the quest log underneath
     panel:Hide()
 
+    -- The list's background starts below the strip with the count box, as the
+    -- quest log's does; the strip shows the window's own rock background
+    -- (PortraitFrameTexturedBaseTemplate's Bg), as it does behind the quest
+    -- log's search box.
+    local strip = panel:CreateTexture(nil, "BACKGROUND")
+    strip:SetPoint("TOPLEFT")
+    strip:SetPoint("BOTTOMRIGHT", panel, "TOPRIGHT", 0, -29)
+    strip:SetTexture("Interface\\FrameGeneral\\UI-Background-Rock", "REPEAT", "REPEAT")
+    strip:SetHorizTile(true)
+    strip:SetVertTile(true)
     local background = panel:CreateTexture(nil, "BACKGROUND")
-    background:SetAllPoints()
+    background:SetPoint("TOPLEFT", 0, -29)
+    background:SetPoint("BOTTOMRIGHT")
     if C_Texture.GetAtlasInfo("QuestLog-main-background") then
         background:SetAtlas("QuestLog-main-background")
     else
