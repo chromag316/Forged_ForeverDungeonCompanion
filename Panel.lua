@@ -555,6 +555,7 @@ local function ShowDungeons(show)
     showDungeons = show
     questsTab:SetChecked(not show)
     dungeonsTab:SetChecked(show)
+    questsTab.Icon:SetDesaturated(show)
     dungeonsTab.Icon:SetDesaturated(not show)
     panel:SetShown(show)
     if show then
@@ -569,27 +570,25 @@ local function ShowDungeons(show)
     end
 end
 
-local function CreateTab(tooltip)
+-- Icon tabs like the game's own (LFGParentFrameRightTabMixin in
+-- Blizzard_GroupFinder_VanillaStyle): the icon cropped and filling the tab.
+-- The inactive tab's icon is grey.
+local function CreateTab(tooltip, icon)
     local tab = CreateFrame("Frame", nil, QuestMapFrame, "LargeSideTabButtonTemplate")
     tab.tooltipText = tooltip
     tab:SetFrameLevel(QuestMapFrame:GetFrameLevel() + 30)
+    tab.Icon:SetTexture(icon)
+    tab:SetFillToInterior(true, 30)
     return tab
 end
 
 local function SetupTabs()
-    questsTab = CreateTab(QUEST_LOG or "Quest Log")
-    local blizzardTab = QuestMapFrame.QuestsTab
-    questsTab.activeAtlas = blizzardTab and blizzardTab.activeAtlas or "questlog-tab-icon-quest"
-    questsTab.inactiveAtlas = blizzardTab and blizzardTab.inactiveAtlas or "questlog-tab-icon-quest-inactive"
-    questsTab:SetPoint("TOPLEFT", QuestMapFrame, "TOPRIGHT", 5, -28)
+    questsTab = CreateTab(QUEST_LOG or "Quest Log", "Interface\\Icons\\INV_SideTab_QuestLog_c60")
+    -- Against the window's edge and level with the map's own side tab (Blizzard's
+    -- QuestsTab offset, 5, -28, left a gap and sat too low on Forever's window).
+    questsTab:SetPoint("TOPLEFT", QuestMapFrame, "TOPRIGHT", -1, -5)
 
-    dungeonsTab = CreateTab("Dungeons")
-    if C_Texture.GetAtlasInfo("Dungeon") then
-        dungeonsTab.activeAtlas, dungeonsTab.inactiveAtlas = "Dungeon", "Dungeon"
-    else
-        dungeonsTab.Icon:SetTexture("Interface\\Icons\\INV_Misc_Book_11")
-        dungeonsTab:SetFillToInterior(true, 24)
-    end
+    dungeonsTab = CreateTab("Dungeons", "Interface\\Icons\\Achievement_Dungeon_ClassicDungeonMaster")
     dungeonsTab:SetPoint("TOP", questsTab, "BOTTOM", 0, -3)
 
     questsTab:SetCustomOnMouseUpHandler(function(_, button, upInside)

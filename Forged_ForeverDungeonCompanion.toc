@@ -3,7 +3,7 @@
 ## Notes: Dungeon bosses, their loot and the dungeon's map, on a Dungeons tab in the world map.
 ## Author: Chromag
 ## Version: 0.1.0
-## IconTexture: Interface\Icons\INV_Misc_Book_11
+## IconTexture: Interface\Icons\Achievement_Dungeon_ClassicDungeonMaster
 ## SavedVariables: ForgedForeverDungeonCompanionDB
 
 Data\Dungeons.lua
