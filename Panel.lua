@@ -15,7 +15,7 @@ local PAINTED_HEIGHT = 683 / 1024                               -- and of the pa
 local OVERLAY_LEVEL = 9100                                      -- above the map, its pins and Dungeon Maps
 local DUNGEON_DROPS = "Dungeon drops"
 local TITLE = "Dungeon & Boss List"
-local PIN_ICON_SHARE = 0.55 -- the skull's share of the quest disc's width
+local PIN_ICON_SHARE = 0.36 -- the skull's share of the quest disc atlas's width: about half the dark disc inside its gold ring, like the quest pins' icons
 local NO_LOOT_COLOR = GRAY_FONT_COLOR or CreateColor(0.5, 0.5, 0.5)
 
 local panel, scrollBox, countBosses, countLoot
