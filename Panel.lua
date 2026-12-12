@@ -607,9 +607,13 @@ function ns:SetupPanel()
 
     QuestMapFrame:HookScript("OnShow", RefreshMap)
     QuestMapFrame:HookScript("OnHide", RefreshMap)
-    -- Opening the map inside a dungeon opens the Dungeons tab on that dungeon.
+    -- Closing the map goes back to the normal map and quest log; opening it
+    -- inside a dungeon opens the Dungeons tab on that dungeon.
+    WorldMapFrame:HookScript("OnHide", function()
+        if showDungeons then ShowDungeons(false) end
+    end)
     WorldMapFrame:HookScript("OnShow", function()
-        if showDungeons or ns.CurrentDungeon() then ShowDungeons(true) end
+        if ns.CurrentDungeon() then ShowDungeons(true) end
     end)
     -- Blizzard sets the title when the quest log is shown or hidden: keep ours
     -- while the tab is open, and remember theirs for when it closes.

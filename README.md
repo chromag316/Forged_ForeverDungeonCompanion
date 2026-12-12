@@ -10,8 +10,8 @@ has no window, minimap button or slash command of its own.
 - Open the world map (**M**) with the quest log shown, and click the **Dungeons** tab.
 - The window is titled **Dungeon & Boss List** while the tab is open, and the map's breadcrumb
   reads **Dungeons > the dungeon**. Click the dungeon (or its arrow) to pick another. The list
-  is in level order. Inside a dungeon, opening the map (**M**) opens the tab on the dungeon
-  you're in.
+  is in level order. Closing the map takes it back to the normal map; inside a dungeon,
+  opening the map (**M**) opens the tab on the dungeon you're in.
 - The line above the list counts the dungeon's bosses and the items they drop.
 - The bosses are listed in kill order, under their wing in Scarlet Monastery, Blackrock Spire,
   Dire Maul and Stratholme. Click a boss to show or hide its loot, with each item's drop chance.
@@ -22,7 +22,8 @@ has no window, minimap button or slash command of its own.
 - While the tab is open, the map shows the dungeon's map instead of the world. Dungeons with
   several levels or wings get a third breadcrumb button to pick the level.
 - A skull on the map marks each boss; hover it for the boss's name. Hovering a boss in the list
-  lights up its skull. Only Ragefire Chasm has skulls so far.
+  lights up its skull. Skulls are on Blizzard's maps only: the painted maps (Zul'Farrak, Upper
+  Blackrock Spire and Forever's own dungeons) have none, nor do bosses that are summoned or roam.
 - **Quests** brings back the quest log and the world map.
 
 ## Dungeons
@@ -45,8 +46,10 @@ folder and enable it on the character select screen.
 
 - The WoW Forever client's tables, exported by [wago.tools](https://wago.tools): the bosses of
   each dungeon and their order (DungeonEncounter), the dungeons' levels (LFGDungeons,
-  ContentTuning) and item quality (ItemSparse). The dungeon maps' world bounds (UiMapAssignment)
-  come from a Burning Crusade Classic build, as Forever's client has none for them.
+  ContentTuning) and item quality (ItemSparse). The dungeon maps' world bounds and the rooms on
+  each floor (UiMapAssignment, WMOAreaTable) come from a Burning Crusade Classic build, as
+  Forever's client has none for them; the rooms' shapes from the Forever client's own files
+  (`tools/wmo_groups.py`).
 - [ForeverCore](https://github.com/advocaite/TrinityCore/tree/forever) (GPL-2.0 or later): its
   world baseline's loot tables (VMaNGOS 1.12) and every Forever loot change after it, and the
   bosses' spawn points for the skulls on the map.

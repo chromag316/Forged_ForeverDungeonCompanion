@@ -7,9 +7,12 @@ Sources (each passed on the command line):
               wago.tools (https://wago.tools/db2/<Table>/csv?build=<build>):
               DungeonEncounter.csv (the bosses, their names and order),
               LFGDungeons.csv and ContentTuning.csv (each dungeon's level),
-              ItemSparse.csv (item quality); UiMapAssignment_classic.csv from a
-              Burning Crusade Classic build (the dungeon maps' world bounds, which
-              Forever's client lacks). (c) Blizzard Entertainment, used as facts.
+              ItemSparse.csv (item quality), WMOAreaTable_forever.csv (room names);
+              UiMapAssignment_classic.csv and WMOAreaTable_classic.csv from a
+              Burning Crusade Classic build (the dungeon maps' world bounds and the
+              rooms on each floor, which Forever's client lacks). (c) Blizzard
+              Entertainment, used as facts.
+  --wmo-groups  the rooms' world boxes, from tools/wmo_groups.py
   --forevercore  ForeverCore's sql/custom/world folder, GPL-2.0
               https://github.com/advocaite/TrinityCore/tree/forever
               creature_loot_template and reference_loot_template: the world
@@ -24,7 +27,8 @@ Sources (each passed on the command line):
               https://github.com/JIVESCORP/eg-link-output-wowf (data/wowf/<build>/)
               encounters.json: the NPC of an encounter, where players fought it
 
-Run:  python -I tools/build_data.py --wago ... --forevercore ... --polestar ... --eglink ... --out Data/Dungeons.lua
+Run:  python -I tools/build_data.py --wago ... --forevercore ... --polestar ... --itemdb ... --eglink ...
+          --wmo-groups ... --out Data/Dungeons.lua
 """
 
 import argparse
@@ -113,8 +117,26 @@ ENCOUNTER_NPC_NAMES = {
     "Overseer Mugg": ["Overlord Mugg"],
 }
 
-# Dungeons whose bosses get a pin on the map (a test with one dungeon first).
-PIN_DUNGEONS = {389}
+# The uiMap each view in Data/Maps.lua shows, in its order (Blizzard's maps are
+# the classic uiMaps' images; None = a painted map, which has no world bounds,
+# so its bosses get no pin). Dungeons left out have only painted maps.
+VIEW_UIMAPS = {
+    389: [213], 36: [291, 292], 43: [279], 33: [310, 316, 313, 315], 48: [221, 222, 223],
+    34: [225], 90: [226, 227, 228, 229], 47: [301], 189: [302, 303, 304, 305], 129: [300],
+    70: [230, 231], 349: [280, 281], 109: [220], 230: [242, 243],
+    229: [253, 252, 251, 250, 254, 255, None], 429: [239, 240, 236, 237, 238, 235], 329: [317, 318],
+}
+# Bosses whose view the rooms can't tell (Blackrock Spire's six floors share one
+# box and Forever renumbered its rooms): the view, read off the skulls on
+# Blizzard's maps, or None for no pin (Upper Blackrock Spire's bosses: its map
+# is a painted one).
+PIN_VIEWS = {
+    (229, "Highlord Omokk"): 2, (229, "Shadow Hunter Vosh'gajin"): 3, (229, "War Master Voone"): 4,
+    (229, "Mother Smolderweb"): 3, (229, "Quartermaster Zigris"): 5, (229, "Halycon"): 5,
+    (229, "Overlord Wyrmthalak"): 6, (229, "Pyroguard Emberseer"): 6,
+    (229, "Warchief Rend Blackhand"): None, (229, "The Beast"): None, (229, "General Drakkisath"): None,
+}
+GROUP_MARGIN = 2.0  # yards a spawn may lie outside a room's box and still be in it
 
 # Loot: items under this quality (2 = Uncommon) aren't listed, nor items under
 # this chance in percent.
@@ -552,32 +574,38 @@ def read_itemdb(folder):
 
 
 def read_spawns(folder, npc_ids):
-    """{ npcID: (map, x, y) } of each NPC's first spawn in ForeverCore's world
+    """{ npcID: [(map, x, y, z)] } of each NPC's spawns in ForeverCore's world
     baseline (its creature table)."""
     out = {}
     for path in sorted(glob.glob(os.path.join(folder, "*_world_forever_baseline_*.sql"))):
         with open(path, encoding="utf-8", errors="replace") as f:
             text = f.read()
         for npc in npc_ids:
-            if npc in out:
-                continue
             # (guid, id, map, zoneId, areaId, 'spawnDifficulties', phaseUseFlags, PhaseId,
-            #  PhaseGroup, terrainSwapMap, modelid, equipment_id, position_x, position_y, ...)
-            m = re.search(r"\(\d+,%d,(\d+),-?\d+,-?\d+,'[^']*',(?:-?\d+,){6}(-?[0-9.]+),(-?[0-9.]+)," % npc, text)
-            if m:
-                out[npc] = (int(m.group(1)), float(m.group(2)), float(m.group(3)))
+            #  PhaseGroup, terrainSwapMap, modelid, equipment_id, position_x, position_y, position_z, ...)
+            for m in re.finditer(r"\(\d+,%d,(\d+),-?\d+,-?\d+,'[^']*',(?:-?\d+,){6}(-?[0-9.]+),(-?[0-9.]+),(-?[0-9.]+)," % npc, text):
+                out.setdefault(npc, []).append((int(m.group(1)), float(m.group(2)), float(m.group(3)), float(m.group(4))))
     return out
 
 
-def read_bounds(path):
-    """{ map: (minX, minY, maxX, maxY) } of each instance map's first uiMap:
-    world yards, x north and y west."""
-    out = {}
-    for r in sorted(read_csv(path), key=lambda r: int(r["OrderIndex"])):
-        m = int(r["MapID"])
-        if m not in out and float(r["Region_0"]) > -9000:
-            out[m] = tuple(float(r[k]) for k in ("Region_0", "Region_1", "Region_3", "Region_4"))
-    return out
+def read_uimaps(path, classic_areas):
+    """From UiMapAssignment: { uiMap: (minX, minY, maxX, maxY) } world yards (x north,
+    y west), { (map, WMO group ID): set of uiMaps } and { (map, room name): set of
+    uiMaps } (room names from WMOAreaTable: { WMO group ID: name })."""
+    bounds, groups, names = {}, {}, {}
+    for r in read_csv(path):
+        ui, gid = int(r["UiMapID"]), int(r["WMOGroupID"])
+        if ui not in bounds and float(r["Region_0"]) > -9000:
+            bounds[ui] = tuple(float(r[k]) for k in ("Region_0", "Region_1", "Region_3", "Region_4"))
+        groups.setdefault((int(r["MapID"]), gid), set()).add(ui)
+        if classic_areas.get(gid):
+            names.setdefault((int(r["MapID"]), classic_areas[gid]), set()).add(ui)
+    return bounds, groups, names
+
+
+def read_areas(path):
+    """{ WMO group ID: room name } from WMOAreaTable."""
+    return {int(r["WMOGroupID"]): r["AreaName_lang"].strip() for r in read_csv(path)}
 
 
 def norm(name):
@@ -591,6 +619,7 @@ def main():
     ap.add_argument("--polestar", required=True)
     ap.add_argument("--itemdb", required=True)
     ap.add_argument("--eglink", required=True)
+    ap.add_argument("--wmo-groups", required=True, help="WMO group boxes (JSON) from the client")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -647,24 +676,63 @@ def main():
                 found.append(pick[0])
         return found
 
-    bounds = read_bounds(os.path.join(args.wago, "UiMapAssignment_classic.csv"))
+    ui_bounds, ui_groups, ui_names = read_uimaps(
+        os.path.join(args.wago, "UiMapAssignment_classic.csv"),
+        read_areas(os.path.join(args.wago, "WMOAreaTable_classic.csv")))
+    forever_areas = read_areas(os.path.join(args.wago, "WMOAreaTable_forever.csv"))
+    with open(args.wmo_groups, encoding="utf-8") as f:
+        wmo_groups = {int(k): v for k, v in json.load(f).items()}
     pin_npcs = set()
     for map_id, _, _, _ in DUNGEONS:
-        if map_id in PIN_DUNGEONS:
+        if map_id in VIEW_UIMAPS:
             for r in encounters:
                 if int(r["MapID"]) == map_id and r["DifficultyID"] == "0":
                     pin_npcs.update(find_npcs(map_id, int(r["ID"]), r["Name_lang"]))
     spawns = read_spawns(args.forevercore, pin_npcs)
 
-    def pin_for(map_id, ids):
-        if map_id not in PIN_DUNGEONS or map_id not in bounds:
+    def view_of(map_id, x, y, z):
+        """The view (1-based) a spot is on: the uiMap of the smallest room (WMO
+        group) around it, else the smallest of the views' uiMaps around it."""
+        views = VIEW_UIMAPS[map_id]
+        around = []
+        for uid, x0, y0, z0, x1, y1, z1 in wmo_groups.get(map_id, []):
+            m = GROUP_MARGIN
+            if x0 - m <= x <= x1 + m and y0 - m <= y <= y1 + m and z0 - m <= z <= z1 + m:
+                around.append(((x1 - x0) * (y1 - y0) * (z1 - z0), uid))
+        for _, uid in sorted(around):
+            # Forever rebuilt some dungeons (Blackrock Spire and Depths, Stratholme)
+            # with new group IDs: those rooms are matched by name, when the name
+            # is on only one of the dungeon's uiMaps.
+            uis = ui_groups.get((map_id, uid)) or ui_names.get((map_id, forever_areas.get(uid)))
+            if not uis or ((map_id, uid) not in ui_groups and len(uis) > 1):
+                continue
+            for ui in sorted(uis):
+                if ui in views:
+                    return views.index(ui) + 1
+            return None  # a room of a uiMap without a view of ours (e.g. a painted map's)
+        best = None
+        for i, ui in enumerate(views):
+            box = ui_bounds.get(ui) if ui else None
+            if box and box[0] <= x <= box[2] and box[1] <= y <= box[3]:
+                area = (box[2] - box[0]) * (box[3] - box[1])
+                if best is None or area < best[0]:
+                    best = (area, i + 1)
+        return best and best[1]
+
+    def pin_for(map_id, ids, name):
+        if map_id not in VIEW_UIMAPS or PIN_VIEWS.get((map_id, name), 0) is None:
             return None
-        min_x, min_y, max_x, max_y = bounds[map_id]
         for i in ids:
-            spawn = spawns.get(i)
-            if spawn and spawn[0] == map_id:
-                _, x, y = spawn
-                return ((max_y - y) / (max_y - min_y), (max_x - x) / (max_x - min_x))
+            for spawn_map, x, y, z in spawns.get(i, []):
+                if spawn_map != map_id:
+                    continue
+                view = PIN_VIEWS.get((map_id, name)) or view_of(map_id, x, y, z)
+                if not view:
+                    continue
+                min_x, min_y, max_x, max_y = ui_bounds[VIEW_UIMAPS[map_id][view - 1]]
+                pin = (view, (max_y - y) / (max_y - min_y), (max_x - x) / (max_x - min_x))
+                if 0 <= pin[1] <= 1 and 0 <= pin[2] <= 1:
+                    return pin
         print("  no pin for NPC %s on map %d" % (ids, map_id), file=sys.stderr)
         return None
 
@@ -693,7 +761,7 @@ def main():
             wing = wing_of.get(enc_name)
             if wings and wing is None:
                 print("  %s: %s is in no wing" % (name, enc_name), file=sys.stderr)
-            bosses.append(dict(encounter=enc_id, name=enc_name, npcs=ids, pin=pin_for(map_id, ids), level=max(levels) if levels else None,
+            bosses.append(dict(encounter=enc_id, name=enc_name, npcs=ids, pin=pin_for(map_id, ids, enc_name), level=max(levels) if levels else None,
                                wing=wing, loot=sorted(loot.items(), key=lambda kv: (-quality.get(kv[0], 0), -kv[1], kv[0]))))
             if not loot:
                 print("  %s: %s has no loot" % (name, enc_name), file=sys.stderr)
@@ -758,7 +826,7 @@ def write_lua(path, dungeons):
             if b["wing"] is not None:
                 fields.append("wing = %d" % (b["wing"] + 1))
             if b["pin"]:
-                fields.append("pin = { 1, %.4f, %.4f }" % b["pin"])
+                fields.append("pin = { %d, %.4f, %.4f }" % b["pin"])
             fields.append("loot = { %s }" % loot)
             lines.append("        { %s }," % ", ".join(fields))
         lines.append("      },")
