@@ -8,9 +8,10 @@ has no window, minimap button or slash command of its own.
 ## Usage
 
 - Open the world map (**M**) with the quest log shown, and click the **Dungeons** tab.
-- The window is titled **Dungeon & Boss List** while the tab is open. Pick a dungeon in the
-  dropdown where the map's breadcrumb usually is. The list is in level order; inside a dungeon,
-  the tab opens on the dungeon you're in.
+- The window is titled **Dungeon & Boss List** while the tab is open, and the map's breadcrumb
+  reads **Dungeons > the dungeon**. Click the dungeon (or its arrow) to pick another. The list
+  is in level order; inside a dungeon, the tab opens on the dungeon you're in.
+- The line above the list counts the dungeon's bosses and the items they drop.
 - The bosses are listed in kill order, under their wing in Scarlet Monastery, Blackrock Spire,
   Dire Maul and Stratholme. Click a boss to show or hide its loot, with each item's drop chance.
   A grey boss has no known loot.
@@ -18,7 +19,7 @@ has no window, minimap button or slash command of its own.
 - **Dungeon drops** at the end lists the items the whole dungeon drops (Forever's recipe drops,
   mostly).
 - While the tab is open, the map shows the dungeon's map instead of the world. Dungeons with
-  several levels or wings get a second dropdown next to the dungeon's.
+  several levels or wings get a third breadcrumb button to pick the level.
 - A skull on the map marks each boss; hover it for the boss's name. Hovering a boss in the list
   lights up its skull. Only Ragefire Chasm has skulls so far.
 - **Quests** brings back the quest log and the world map.

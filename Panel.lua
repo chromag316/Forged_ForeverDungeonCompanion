@@ -4,8 +4,8 @@ local addonName, ns = ...
 -- its side but hides the side tabs Blizzard's other game modes have, so the
 -- addon adds two of its own on the quest log's edge: Quests and Dungeons.
 -- Dungeons lays a panel over the quest log (the bosses in kill order and each
--- boss's loot under it), a bar with the dungeon and map level dropdowns over the
--- map's breadcrumb, and the picked dungeon's map, with a skull on each boss,
+-- boss's loot under it), a breadcrumb of its own (Dungeons > dungeon > map
+-- level, each with a dropdown) over the map's, and the picked dungeon's map, with a skull on each boss,
 -- over the world map. Blizzard's frames are only hooked and covered; only the
 -- window's title text is set while the tab is open.
 
@@ -18,8 +18,8 @@ local TITLE = "Dungeon & Boss List"
 local PIN_ICON_SHARE = 0.55 -- the skull's share of the quest disc's width
 local NO_LOOT_COLOR = GRAY_FONT_COLOR or CreateColor(0.5, 0.5, 0.5)
 
-local panel, scrollBox, dungeonDropdown
-local overlay, art, noMapText, bar, viewDropdown
+local panel, scrollBox, countBosses, countLoot
+local overlay, art, noMapText, bar, homeButton, dungeonButton, viewButton
 local pins, pinByBoss = {}, {}
 local blizzardTitle
 local questsTab, dungeonsTab
@@ -44,6 +44,8 @@ local function GetView(dungeon)
 end
 
 -- Pins: a skull on the quest disc, like Forged Forever Map Notes' pins ----------------
+
+local UpdateBar
 
 local function SetPinHighlighted(pin, on)
     pin.HighlightTexture:SetShown(on)
@@ -134,6 +136,33 @@ local function UpdateTitle(active)
     end
 end
 
+-- Breadcrumb -------------------------------------------------------------------------
+
+local NAV_ARROW_WIDTH = 53 -- what the world map's breadcrumb adds to a button with a dropdown
+
+local function SetNavButton(button, text, last)
+    button:SetText(text)
+    button:SetWidth(button.text:GetStringWidth() + NAV_ARROW_WIDTH)
+    -- The last button is the red one, like the map's current zone.
+    button.selected:SetShown(last)
+    if last then
+        button:SetButtonState("NORMAL")
+        button:Disable()
+    else
+        button:Enable()
+    end
+end
+
+function UpdateBar(dungeon, views)
+    local hasViews = views and #views > 1
+    SetNavButton(dungeonButton, dungeon.name, not hasViews)
+    viewButton:SetShown(hasViews)
+    if hasViews then
+        local view = GetView(dungeon)
+        SetNavButton(viewButton, views[view][2] or ("Level %d"):format(view), true)
+    end
+end
+
 -- Map area ---------------------------------------------------------------------------
 
 local function RefreshMap()
@@ -145,8 +174,7 @@ local function RefreshMap()
     if not active then return end
     local dungeon = SelectedDungeon()
     local views = Views(dungeon)
-    dungeonDropdown:GenerateMenu()
-    viewDropdown:SetShown(views and #views > 1)
+    UpdateBar(dungeon, views)
     if not views then
         art:Hide()
         noMapText:Show()
@@ -160,9 +188,6 @@ local function RefreshMap()
     art:SetTexCoord(0, painted and 1 or BLIZZARD_WIDTH, 0, painted and PAINTED_HEIGHT or BLIZZARD_HEIGHT)
     art:Show()
     noMapText:Hide()
-    if #views > 1 then
-        viewDropdown:GenerateMenu()
-    end
     RefreshPins(dungeon, view)
     LayoutMap()
 end
@@ -187,14 +212,51 @@ local function SetupMap()
     overlay:SetScript("OnSizeChanged", LayoutMap)
 end
 
--- The dungeon and map level dropdowns, on a bar over the map's breadcrumb (its
--- NavBar), drawn with the breadcrumb's own background.
+-- A breadcrumb like the world map's (its NavBar), laid over it while the tab
+-- is open: Dungeons > the dungeon > the map level, each with a dropdown.
+local function CreateNavButton(level, setupMenu)
+    local button = CreateFrame("Button", nil, bar, "ForgedDungeonCompanionNavButtonTemplate")
+    button:SetFrameLevel(level)
+    button.MenuArrowButton:SetupMenu(setupMenu)
+    button:SetScript("OnClick", function(self)
+        self.MenuArrowButton:OpenMenu()
+    end)
+    return button
+end
+
+local function DungeonMenu(dropdown, rootDescription)
+    rootDescription:SetScrollMode(400)
+    local function IsSelected(dungeon) return SelectedDungeon() == dungeon end
+    for _, dungeon in ipairs(ns.DUNGEONS) do
+        local text = ("%s |cff999999(%d)|r"):format(dungeon.name, dungeon.level)
+        rootDescription:CreateRadio(text, IsSelected, SelectDungeon, dungeon)
+    end
+end
+
+local function ViewMenu(dropdown, rootDescription)
+    local dungeon = SelectedDungeon()
+    local views = Views(dungeon)
+    if not views then return end
+    local function IsSelected(i) return GetView(dungeon) == i end
+    local function SetSelected(i)
+        ns.db.views[dungeon.map] = i
+        RefreshMap()
+    end
+    for i, view in ipairs(views) do
+        rootDescription:CreateRadio(view[2] or ("Level %d"):format(i), IsSelected, SetSelected, i)
+    end
+end
+
 local function SetupBar()
     local navBar = WorldMapFrame.NavBar
     bar = CreateFrame("Frame", nil, WorldMapFrame)
     if navBar then
         bar:SetAllPoints(navBar)
-        bar:SetFrameLevel(navBar:GetFrameLevel() + 60) -- over its overlay (50) and buttons
+        local level = navBar:GetFrameLevel() + 60
+        if navBar.overlay then -- the breadcrumb's sheen sits at a fixed level
+            level = math.max(level, navBar.overlay:GetFrameLevel() + 1)
+        end
+        bar:SetFrameLevel(level)
     else
         bar:SetPoint("BOTTOMLEFT", WorldMapFrame.ScrollContainer, "TOPLEFT", 0, 2)
         bar:SetPoint("BOTTOMRIGHT", WorldMapFrame.ScrollContainer, "TOPRIGHT", 0, 2)
@@ -203,42 +265,43 @@ local function SetupBar()
     end
     bar:EnableMouse(true) -- keeps clicks from reaching the breadcrumb underneath
     bar:Hide()
+    local level = bar:GetFrameLevel()
     local background = bar:CreateTexture(nil, "BACKGROUND")
     background:SetAllPoints()
     background:SetTexture("Interface\\HelpFrame\\CS_HelpTextures_Tile", "REPEAT", "CLAMP")
     background:SetHorizTile(true)
     background:SetTexCoord(0, 1, 0.1875, 0.25390625)
+    -- The breadcrumb's sheen over its buttons.
+    local sheen = CreateFrame("Frame", nil, bar)
+    sheen:SetAllPoints()
+    sheen:SetFrameLevel(level + 10)
+    local sheenTexture = sheen:CreateTexture(nil, "OVERLAY", nil, 5)
+    sheenTexture:SetAllPoints()
+    sheenTexture:SetTexture("Interface\\HelpFrame\\CS_HelpTextures_Tile", "REPEAT", "CLAMP")
+    sheenTexture:SetHorizTile(true)
+    sheenTexture:SetTexCoord(0, 1, 0.2578125, 0.32421875)
 
-    dungeonDropdown = CreateFrame("DropdownButton", nil, bar, "WowStyle1DropdownTemplate")
-    dungeonDropdown:SetWidth(240)
-    dungeonDropdown:SetPoint("LEFT", 6, 0)
-    dungeonDropdown:SetupMenu(function(dropdown, rootDescription)
-        rootDescription:SetScrollMode(400)
-        local function IsSelected(dungeon) return SelectedDungeon() == dungeon end
-        for _, dungeon in ipairs(ns.DUNGEONS) do
-            local text = ("%s |cff999999(%d)|r"):format(dungeon.name, dungeon.level)
-            rootDescription:CreateRadio(text, IsSelected, SelectDungeon, dungeon)
-        end
-    end)
-    dungeonDropdown:SetSelectionTranslator(function(selection)
-        return selection.data.name
-    end)
+    -- Each button sits over the next one, so its arrow tip covers the next
+    -- one's left end, as on the map's breadcrumb.
+    homeButton = CreateFrame("Button", nil, bar, "ForgedDungeonCompanionNavHomeTemplate")
+    homeButton:SetFrameLevel(level + 3)
+    homeButton:SetText("Dungeons")
+    local width = math.min(128, homeButton.text:GetStringWidth() + 50)
+    local crop = width / 128 * 0.25
+    homeButton:GetNormalTexture():SetTexCoord(0.703125 - crop, 0.703125, 0.0078125, 0.2421875)
+    homeButton:GetPushedTexture():SetTexCoord(0.703125 - crop, 0.703125, 0.2578125, 0.4921875)
+    homeButton:GetHighlightTexture():SetTexCoord(0.703125 - crop, 0.713125, 0.5078125, 0.7421875)
+    homeButton:SetWidth(width)
+    homeButton:SetPoint("LEFT", bar, "LEFT")
 
-    viewDropdown = CreateFrame("DropdownButton", nil, bar, "WowStyle1DropdownTemplate")
-    viewDropdown:SetWidth(180)
-    viewDropdown:SetPoint("LEFT", dungeonDropdown, "RIGHT", 8, 0)
-    viewDropdown:SetupMenu(function(dropdown, rootDescription)
-        local dungeon = SelectedDungeon()
-        local views = Views(dungeon)
-        if not views then return end
-        local function IsSelected(i) return GetView(dungeon) == i end
-        local function SetSelected(i)
-            ns.db.views[dungeon.map] = i
-            RefreshMap()
-        end
-        for i, view in ipairs(views) do
-            rootDescription:CreateRadio(view[2] or ("Level %d"):format(i), IsSelected, SetSelected, i)
-        end
+    dungeonButton = CreateNavButton(level + 2, DungeonMenu)
+    dungeonButton:SetPoint("LEFT", homeButton, "RIGHT", -15, 0)
+    viewButton = CreateNavButton(level + 1, ViewMenu)
+    viewButton:SetPoint("LEFT", dungeonButton, "RIGHT")
+
+    homeButton:SetScript("OnClick", function()
+        PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+        dungeonButton.MenuArrowButton:OpenMenu()
     end)
 end
 
@@ -273,41 +336,41 @@ local function ItemRowInit(row, data)
     end)
 end
 
+-- Hovering a boss lights up its skull on the map, as if the skull were hovered.
+local function BossRowOnEnter(row)
+    local pin = row.boss and pinByBoss[row.boss]
+    if pin and pin:IsVisible() then
+        SetPinHighlighted(pin, true)
+    end
+end
+
+local function BossRowOnLeave(row)
+    local pin = row.boss and pinByBoss[row.boss]
+    if pin then
+        SetPinHighlighted(pin, false)
+    end
+end
+
 local function BossRowInit(row, data)
     local boss = data.boss
     local hasLoot = data.count > 0
-    row.Name:SetText(boss.name)
-    if hasLoot then
-        row.Name:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
-    else
-        row.Name:SetTextColor(NO_LOOT_COLOR:GetRGB())
+    if not row.forgedHooked then
+        row.forgedHooked = true
+        local title = row:GetTitleRegion()
+        title:SetPoint("RIGHT", row.Level, "LEFT", -4, 0)
+        row:HookScript("OnEnter", BossRowOnEnter)
+        row:HookScript("OnLeave", BossRowOnLeave)
     end
+    row.boss = boss
+    row:SetHeaderText(boss.name)
     row.Level:SetText(boss.level and (LEVEL .. " " .. boss.level) or "")
-    row.Expand:SetShown(hasLoot)
-    row.Expand:SetTexture(expanded[boss] and "Interface\\Buttons\\UI-MinusButton-Up" or "Interface\\Buttons\\UI-PlusButton-Up")
-    row:SetScript("OnClick", function()
+    row.CollapseButton:SetShown(hasLoot)
+    row:UpdateCollapsedState(not expanded[boss])
+    row:SetTooltipText(not hasLoot and "No loot known." or nil)
+    row:SetClickHandler(function()
         if not hasLoot then return end
         expanded[boss] = not expanded[boss] or nil
         Refresh()
-    end)
-    row:SetScript("OnEnter", function(self)
-        -- Lights up the boss's pin on the map, as if it were hovered.
-        local pin = pinByBoss[boss]
-        if pin and pin:IsVisible() then
-            SetPinHighlighted(pin, true)
-        end
-        if hasLoot then return end
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(boss.name)
-        GameTooltip:AddLine("No loot known.", 1, 1, 1)
-        GameTooltip:Show()
-    end)
-    row:SetScript("OnLeave", function()
-        local pin = pinByBoss[boss]
-        if pin then
-            SetPinHighlighted(pin, false)
-        end
-        GameTooltip_Hide()
     end)
 end
 
@@ -360,6 +423,20 @@ function Refresh()
         AddBoss(list, drops, dungeon.drops)
     end
     scrollBox:SetDataProvider(CreateDataProvider(list), ScrollBoxConstants.RetainScrollPosition)
+    -- The count line, like the quest log's "Quests: 14/40".
+    local items, loot = {}, 0
+    local function Count(itemID)
+        if not items[itemID] then
+            items[itemID] = true
+            loot = loot + 1
+        end
+    end
+    for _, boss in ipairs(dungeon.bosses) do
+        for i = 1, #boss.loot, 2 do Count(boss.loot[i]) end
+    end
+    for _, itemID in ipairs(dungeon.drops or {}) do Count(itemID) end
+    countBosses:SetFormattedText("Bosses: %s%d|r", HIGHLIGHT_FONT_COLOR_CODE, #dungeon.bosses)
+    countLoot:SetFormattedText("Loot: %s%d|r", HIGHLIGHT_FONT_COLOR_CODE, loot)
     RefreshMap()
 end
 
@@ -381,21 +458,50 @@ local function SetupPanel()
     panel:Hide()
 
     local background = panel:CreateTexture(nil, "BACKGROUND")
-    background:SetAllPoints()
+    background:SetPoint("TOPLEFT", 0, -29)
+    background:SetPoint("BOTTOMRIGHT")
     if C_Texture.GetAtlasInfo("QuestLog-main-background") then
         background:SetAtlas("QuestLog-main-background")
     else
         background:SetColorTexture(0, 0, 0, 0.8)
     end
+    local header = panel:CreateTexture(nil, "BACKGROUND")
+    header:SetPoint("TOPLEFT")
+    header:SetPoint("BOTTOMRIGHT", panel, "TOPRIGHT", 0, -29)
+    header:SetColorTexture(0, 0, 0, 1)
+
+    -- The count box, drawn like the quest log's search and quest count boxes
+    -- (InputBoxVisualTemplate) in the strip above the list, across its width.
+    local count = CreateFrame("Frame", nil, panel)
+    count:SetPoint("TOPLEFT", 6, -2)
+    count:SetPoint("TOPRIGHT", -2, -2)
+    count:SetHeight(20)
+    local left = count:CreateTexture(nil, "BACKGROUND")
+    left:SetAtlas("common-search-border-left")
+    left:SetSize(8, 20)
+    left:SetPoint("LEFT", -5, 0)
+    local right = count:CreateTexture(nil, "BACKGROUND")
+    right:SetAtlas("common-search-border-right")
+    right:SetSize(8, 20)
+    right:SetPoint("RIGHT")
+    local middle = count:CreateTexture(nil, "BACKGROUND")
+    middle:SetAtlas("common-search-border-middle")
+    middle:SetPoint("TOPLEFT", left, "TOPRIGHT")
+    middle:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT")
+    countBosses = count:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    countBosses:SetPoint("LEFT", 2, 0)
+    countLoot = count:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    countLoot:SetPoint("RIGHT", -5, 0)
 
     scrollBox = CreateFrame("Frame", nil, panel, "WowScrollBoxList")
-    scrollBox:SetPoint("TOPLEFT", 0, -6)
+    scrollBox:SetPoint("TOPLEFT", 0, -29)
     scrollBox:SetPoint("BOTTOMRIGHT", 0, 2)
     local scrollBar = CreateFrame("EventFrame", nil, panel, "MinimalScrollBar")
     scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 8, 0)
     scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 8, 0)
 
-    local view = CreateScrollBoxListLinearView()
+    -- Insets and spacing like the quest log's list.
+    local view = CreateScrollBoxListLinearView(4, 4, 9, 6, 2)
     view:SetElementFactory(function(factory, data)
         if data.kind == "wing" then
             factory("ForgedDungeonCompanionWingTemplate", WingRowInit)
@@ -406,8 +512,7 @@ local function SetupPanel()
         end
     end)
     view:SetElementExtentCalculator(function(index, data)
-        if data.kind == "wing" then return 28 end
-        return data.kind == "boss" and 26 or 24
+        return data.kind == "wing" and 28 or 22
     end)
     ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, view)
 end
