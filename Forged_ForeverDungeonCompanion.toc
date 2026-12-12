@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: |cfff07d30Forged|r Forever Dungeon Companion
+## Notes: Dungeon bosses, their loot and the dungeon's map, on a Dungeons tab in the world map.
+## Author: Chromag
+## Version: 0.1.0
+## IconTexture: Interface\Icons\INV_Misc_Book_11
+## SavedVariables: ForgedForeverDungeonCompanionDB
+
+Data\Dungeons.lua
+Data\Maps.lua
+Core.lua
+Templates.xml
+Panel.lua

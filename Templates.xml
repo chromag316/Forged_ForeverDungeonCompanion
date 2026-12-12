@@ -1,0 +1,71 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/ ..\FrameXML\UI.xsd">
+
+    <!-- A wing's name over its bosses (Scarlet Monastery's Library...). -->
+    <Frame name="ForgedDungeonCompanionWingTemplate" virtual="true">
+        <Size x="290" y="28"/>
+        <Layers>
+            <Layer level="ARTWORK">
+                <FontString parentKey="Text" inherits="GameFontNormalLarge" justifyH="LEFT">
+                    <Anchors>
+                        <Anchor point="BOTTOMLEFT" x="10" y="4"/>
+                        <Anchor point="RIGHT" x="-8"/>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+    </Frame>
+
+    <!-- A boss: click to show or hide its loot. -->
+    <Button name="ForgedDungeonCompanionBossTemplate" virtual="true">
+        <Size x="290" y="24"/>
+        <Layers>
+            <Layer level="ARTWORK">
+                <Texture parentKey="Expand" file="Interface\Buttons\UI-PlusButton-Up">
+                    <Size x="14" y="14"/>
+                    <Anchors>
+                        <Anchor point="LEFT" x="8"/>
+                    </Anchors>
+                </Texture>
+                <FontString parentKey="Level" inherits="GameFontDisableSmall" justifyH="RIGHT">
+                    <Anchors>
+                        <Anchor point="RIGHT" x="-8"/>
+                    </Anchors>
+                </FontString>
+                <FontString parentKey="Name" inherits="GameFontNormal" justifyH="LEFT" wordwrap="false">
+                    <Anchors>
+                        <Anchor point="LEFT" relativeKey="$parent.Expand" relativePoint="RIGHT" x="6"/>
+                        <Anchor point="RIGHT" relativeKey="$parent.Level" relativePoint="LEFT" x="-6"/>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <HighlightTexture file="Interface\QuestFrame\UI-QuestLogTitleHighlight" alphaMode="ADD" alpha="0.4"/>
+    </Button>
+
+    <!-- An item a boss drops: hover for the tooltip, shift-click to link it. -->
+    <Button name="ForgedDungeonCompanionItemTemplate" virtual="true">
+        <Size x="290" y="24"/>
+        <Layers>
+            <Layer level="ARTWORK">
+                <Texture parentKey="Icon">
+                    <Size x="20" y="20"/>
+                    <Anchors>
+                        <Anchor point="LEFT" x="28"/>
+                    </Anchors>
+                </Texture>
+                <FontString parentKey="Chance" inherits="GameFontDisableSmall" justifyH="RIGHT">
+                    <Anchors>
+                        <Anchor point="RIGHT" x="-8"/>
+                    </Anchors>
+                </FontString>
+                <FontString parentKey="Name" inherits="GameFontHighlightSmall" justifyH="LEFT" wordwrap="false">
+                    <Anchors>
+                        <Anchor point="LEFT" relativeKey="$parent.Icon" relativePoint="RIGHT" x="6"/>
+                        <Anchor point="RIGHT" relativeKey="$parent.Chance" relativePoint="LEFT" x="-6"/>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <HighlightTexture file="Interface\QuestFrame\UI-QuestLogTitleHighlight" alphaMode="ADD" alpha="0.25"/>
+    </Button>
+</Ui>
