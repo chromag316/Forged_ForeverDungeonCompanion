@@ -8,8 +8,9 @@ has no window, minimap button or slash command of its own.
 ## Usage
 
 - Open the world map (**M**) with the quest log shown, and click the **Dungeons** tab.
-- Pick a dungeon in the dropdown at the top. The list is in level order; inside a dungeon, the tab
-  opens on the dungeon you're in.
+- The window is titled **Dungeon & Boss List** while the tab is open. Pick a dungeon in the
+  dropdown where the map's breadcrumb usually is. The list is in level order; inside a dungeon,
+  the tab opens on the dungeon you're in.
 - The bosses are listed in kill order, under their wing in Scarlet Monastery, Blackrock Spire,
   Dire Maul and Stratholme. Click a boss to show or hide its loot, with each item's drop chance.
   A grey boss has no known loot.
@@ -17,7 +18,9 @@ has no window, minimap button or slash command of its own.
 - **Dungeon drops** at the end lists the items the whole dungeon drops (Forever's recipe drops,
   mostly).
 - While the tab is open, the map shows the dungeon's map instead of the world. Dungeons with
-  several levels or wings get a dropdown in the map's top-left corner.
+  several levels or wings get a second dropdown next to the dungeon's.
+- A skull on the map marks each boss; hover it for the boss's name. Hovering a boss in the list
+  lights up its skull. Only Ragefire Chasm has skulls so far.
 - **Quests** brings back the quest log and the world map.
 
 ## Dungeons
@@ -40,9 +43,11 @@ folder and enable it on the character select screen.
 
 - The WoW Forever client's tables, exported by [wago.tools](https://wago.tools): the bosses of
   each dungeon and their order (DungeonEncounter), the dungeons' levels (LFGDungeons,
-  ContentTuning) and item quality (ItemSparse).
+  ContentTuning) and item quality (ItemSparse). The dungeon maps' world bounds (UiMapAssignment)
+  come from a Burning Crusade Classic build, as Forever's client has none for them.
 - [ForeverCore](https://github.com/advocaite/TrinityCore/tree/forever) (GPL-2.0 or later): its
-  world baseline's loot tables (VMaNGOS 1.12) and every Forever loot change after it.
+  world baseline's loot tables (VMaNGOS 1.12) and every Forever loot change after it, and the
+  bosses' spawn points for the skulls on the map.
 - [Polestar](https://github.com/fitzforge/polestar) (GPL-3.0): forever-db's NPC names, levels and
   spawn maps, and Polestar_ItemDB's item quality.
 - [EG Link output for WoW Forever](https://github.com/JIVESCORP/eg-link-output-wowf): data from

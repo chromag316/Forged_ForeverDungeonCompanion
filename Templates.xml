@@ -15,9 +15,10 @@
         </Layers>
     </Frame>
 
-    <!-- A boss: click to show or hide its loot. -->
+    <!-- A boss: click to show or hide its loot. Fonts as in the quest log:
+         its headers' Game15Font_Shadow, its quest titles' GameFontNormalLeft. -->
     <Button name="ForgedDungeonCompanionBossTemplate" virtual="true">
-        <Size x="290" y="24"/>
+        <Size x="290" y="26"/>
         <Layers>
             <Layer level="ARTWORK">
                 <Texture parentKey="Expand" file="Interface\Buttons\UI-PlusButton-Up">
@@ -26,12 +27,12 @@
                         <Anchor point="LEFT" x="8"/>
                     </Anchors>
                 </Texture>
-                <FontString parentKey="Level" inherits="GameFontDisableSmall" justifyH="RIGHT">
+                <FontString parentKey="Level" inherits="GameFontDisable" justifyH="RIGHT">
                     <Anchors>
                         <Anchor point="RIGHT" x="-8"/>
                     </Anchors>
                 </FontString>
-                <FontString parentKey="Name" inherits="GameFontNormal" justifyH="LEFT" wordwrap="false">
+                <FontString parentKey="Name" inherits="Game15Font_Shadow" justifyH="LEFT" wordwrap="false">
                     <Anchors>
                         <Anchor point="LEFT" relativeKey="$parent.Expand" relativePoint="RIGHT" x="6"/>
                         <Anchor point="RIGHT" relativeKey="$parent.Level" relativePoint="LEFT" x="-6"/>
@@ -53,12 +54,12 @@
                         <Anchor point="LEFT" x="28"/>
                     </Anchors>
                 </Texture>
-                <FontString parentKey="Chance" inherits="GameFontDisableSmall" justifyH="RIGHT">
+                <FontString parentKey="Chance" inherits="GameFontDisable" justifyH="RIGHT">
                     <Anchors>
                         <Anchor point="RIGHT" x="-8"/>
                     </Anchors>
                 </FontString>
-                <FontString parentKey="Name" inherits="GameFontHighlightSmall" justifyH="LEFT" wordwrap="false">
+                <FontString parentKey="Name" inherits="GameFontHighlightLeft" justifyH="LEFT" wordwrap="false">
                     <Anchors>
                         <Anchor point="LEFT" relativeKey="$parent.Icon" relativePoint="RIGHT" x="6"/>
                         <Anchor point="RIGHT" relativeKey="$parent.Chance" relativePoint="LEFT" x="-6"/>
@@ -68,4 +69,43 @@
         </Layers>
         <HighlightTexture file="Interface\QuestFrame\UI-QuestLogTitleHighlight" alphaMode="ADD" alpha="0.25"/>
     </Button>
+
+    <!-- A boss on the dungeon map, drawn like Forged Forever Map Notes' pins
+         (which are built like the map's quest pins): the quest disc, a skull
+         on it, the quest inner glow and link glow while hovered. -->
+    <Frame name="ForgedDungeonCompanionPinTemplate" enableMouse="true" virtual="true">
+        <Size x="20" y="20"/>
+        <Layers>
+            <Layer level="BACKGROUND" textureSubLevel="-1">
+                <Texture parentKey="LinkGlow" atlas="ui-questpoi-outerglow" alphaMode="ADD" hidden="true">
+                    <Size x="75" y="75"/>
+                    <Anchors>
+                        <Anchor point="CENTER"/>
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="ARTWORK">
+                <Texture parentKey="NormalTexture" atlas="UI-QuestPoi-QuestNumber" useAtlasSize="true">
+                    <Anchors>
+                        <Anchor point="CENTER"/>
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="ARTWORK" textureSubLevel="1">
+                <Texture parentKey="Icon" file="Interface\TargetingFrame\UI-RaidTargetingIcon_8">
+                    <Size x="14" y="14"/>
+                    <Anchors>
+                        <Anchor point="CENTER"/>
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="OVERLAY">
+                <Texture parentKey="HighlightTexture" atlas="UI-QuestPoi-InnerGlow" useAtlasSize="true" alphaMode="ADD" hidden="true">
+                    <Anchors>
+                        <Anchor point="CENTER"/>
+                    </Anchors>
+                </Texture>
+            </Layer>
+        </Layers>
+    </Frame>
 </Ui>
