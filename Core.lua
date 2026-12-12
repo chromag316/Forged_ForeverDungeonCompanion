@@ -13,10 +13,8 @@ end
 
 -- Dungeons ------------------------------------------------------------------------
 
+-- By name, like the dungeon menu lists them ("The" counts).
 table.sort(ns.DUNGEONS, function(a, b)
-    if a.level ~= b.level then
-        return a.level < b.level
-    end
     return a.name < b.name
 end)
 

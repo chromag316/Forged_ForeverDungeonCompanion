@@ -10,16 +10,18 @@ has no window, minimap button or slash command of its own.
 - Open the world map (**M**) with the quest log shown, and click the **Dungeons** tab.
 - The window is titled **Dungeon & Boss List** while the tab is open, and the map's breadcrumb
   reads **Dungeons > the dungeon**. Click the dungeon (or its arrow) to pick another. The list
-  is in level order. Closing the map takes it back to the normal map; inside a dungeon,
+  is in alphabetical order, with each dungeon's level. Closing the map takes it back to the normal map; inside a dungeon,
   opening the map (**M**) opens the tab on the dungeon you're in.
 - The line above the list counts the dungeon's bosses and the items they drop.
-- The bosses are listed in kill order, under their wing in Scarlet Monastery, Blackrock Spire,
-  Dire Maul and Stratholme. Click a boss to show or hide its loot, with each item's drop chance.
+- The bosses are listed by name, under their wing in Scarlet Monastery, Blackrock Spire,
+  Dire Maul and Stratholme. Click a boss to show or hide its loot, by name, with each item's
+  drop chance.
   A grey boss has no known loot.
 - Hover an item for its tooltip; shift-click links it in chat, ctrl-click tries it on.
 - **Dungeon drops** at the end lists the items the whole dungeon drops (Forever's recipe drops,
   mostly).
-- While the tab is open, the map shows the dungeon's map instead of the world. Dungeons with
+- While the tab is open, the map shows the dungeon's map instead of the world, without the
+  map filter. Dungeons with
   several levels or wings get a third breadcrumb button to pick the level.
 - A skull on the map marks each boss; hover it for the boss's name. Hovering a boss in the list
   lights up its skull. Skulls are on Blizzard's maps only: the painted maps (Zul'Farrak, Upper

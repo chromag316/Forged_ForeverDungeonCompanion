@@ -3,8 +3,8 @@ local addonName, ns = ...
 -- The Dungeons tab of the world map. Forever's world map has the quest log at
 -- its side but hides the side tabs Blizzard's other game modes have, so the
 -- addon adds two of its own on the quest log's edge: Quests and Dungeons.
--- Dungeons lays a panel over the quest log (the bosses in kill order and each
--- boss's loot under it), a breadcrumb of its own (Dungeons > dungeon > map
+-- Dungeons lays a panel over the quest log (the bosses by name and each boss's
+-- loot under it, by name), a breadcrumb of its own (Dungeons > dungeon > map
 -- level, each with a dropdown) over the map's, and the picked dungeon's map, with a skull on each boss,
 -- over the world map. Blizzard's frames are only hooked and covered; only the
 -- window's title text is set while the tab is open.
@@ -169,6 +169,14 @@ local function RefreshMap()
     if not overlay then return end
     local active = showDungeons and QuestMapFrame:IsVisible()
     UpdateTitle(active)
+    -- The map filter (tracking options) has nothing to filter on our map: it's
+    -- made invisible and unclickable while the tab is open, not hidden, so
+    -- Blizzard's code showing and placing it is left alone.
+    local filter = WorldMapFrame.WorldMapTrackingOptionsButton
+    if filter then
+        filter:SetAlpha(active and 0 or 1)
+        filter:EnableMouse(not active)
+    end
     bar:SetShown(active)
     overlay:SetShown(active)
     if not active then return end
@@ -236,13 +244,12 @@ local function ViewMenu(dropdown, rootDescription)
     local dungeon = SelectedDungeon()
     local views = Views(dungeon)
     if not views then return end
-    local function IsSelected(i) return GetView(dungeon) == i end
     local function SetSelected(i)
         ns.db.views[dungeon.map] = i
         RefreshMap()
     end
     for i, view in ipairs(views) do
-        rootDescription:CreateRadio(view[2] or ("Level %d"):format(i), IsSelected, SetSelected, i)
+        rootDescription:CreateButton(view[2] or ("Level %d"):format(i), SetSelected, i)
     end
 end
 
@@ -380,6 +387,27 @@ local function WingRowInit(row, data)
     row.Text:SetText(data.text)
 end
 
+-- Items are listed by name. A name the client hasn't loaded yet is asked for, and
+-- the list is sorted again when it comes (GET_ITEM_INFO_RECEIVED); until then
+-- the item goes last.
+local waitingForNames = false
+
+local function ItemName(itemID)
+    local name = C_Item.GetItemNameByID(itemID)
+    if not name then
+        waitingForNames = true
+        C_Item.RequestLoadItemDataByID(itemID)
+    end
+    return name
+end
+
+local function ByName(a, b)
+    local na, nb = ItemName(a.item), ItemName(b.item)
+    if na and nb and na ~= nb then return na < nb end
+    if (na == nil) ~= (nb == nil) then return na ~= nil end
+    return a.item < b.item
+end
+
 local function AddBoss(list, boss, loot)
     local count = 0
     for i = 1, #loot, boss.drops and 1 or 2 do
@@ -387,16 +415,41 @@ local function AddBoss(list, boss, loot)
     end
     list[#list + 1] = { kind = "boss", boss = boss, count = count }
     if expanded[boss] then
+        local items = {}
         if boss.drops then
             for _, itemID in ipairs(loot) do
-                list[#list + 1] = { kind = "item", item = itemID }
+                items[#items + 1] = { kind = "item", item = itemID }
             end
         else
             for i = 1, #loot, 2 do
-                list[#list + 1] = { kind = "item", item = loot[i], chance = loot[i + 1] }
+                items[#items + 1] = { kind = "item", item = loot[i], chance = loot[i + 1] }
             end
         end
+        table.sort(items, ByName)
+        for _, item in ipairs(items) do
+            list[#list + 1] = item
+        end
     end
+end
+
+-- The bosses by name, under their wing (wings keep the dungeon's order).
+local function SortedBosses(dungeon)
+    local bosses = {}
+    for i, boss in ipairs(dungeon.bosses) do
+        bosses[i] = boss
+    end
+    local wingIndex = {}
+    for i, boss in ipairs(dungeon.bosses) do
+        if boss.wing and not wingIndex[boss.wing] then
+            wingIndex[boss.wing] = i
+        end
+    end
+    table.sort(bosses, function(a, b)
+        local wa, wb = wingIndex[a.wing] or 0, wingIndex[b.wing] or 0
+        if wa ~= wb then return wa < wb end
+        return a.name < b.name
+    end)
+    return bosses
 end
 
 local dropsBosses = {} -- [dungeon] = the Dungeon drops entry
@@ -428,7 +481,8 @@ function Refresh()
     local dungeon = SelectedDungeon()
     local list = {}
     local wing
-    for _, boss in ipairs(dungeon.bosses) do
+    waitingForNames = false
+    for _, boss in ipairs(SortedBosses(dungeon)) do
         if dungeon.wings and boss.wing and boss.wing ~= wing then
             wing = boss.wing
             list[#list + 1] = { kind = "wing", text = dungeon.wings[wing] }
@@ -627,6 +681,18 @@ function ns:SetupPanel()
             end
         end)
     end
+    -- Item names coming in: sort the open loot again, once per burst.
+    local names = CreateFrame("Frame")
+    local pending = false
+    names:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+    names:SetScript("OnEvent", function()
+        if not waitingForNames or pending or not panel:IsVisible() then return end
+        pending = true
+        C_Timer.After(0.2, function()
+            pending = false
+            if panel:IsVisible() then Refresh() end
+        end)
+    end)
     -- A quest picked on the map opens its details in the quest log.
     if QuestMapFrame_ShowQuestDetails then
         hooksecurefunc("QuestMapFrame_ShowQuestDetails", function()
