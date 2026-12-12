@@ -226,10 +226,9 @@ end
 
 local function DungeonMenu(dropdown, rootDescription)
     rootDescription:SetScrollMode(400)
-    local function IsSelected(dungeon) return SelectedDungeon() == dungeon end
     for _, dungeon in ipairs(ns.DUNGEONS) do
         local text = ("%s |cff999999(%d)|r"):format(dungeon.name, dungeon.level)
-        rootDescription:CreateRadio(text, IsSelected, SelectDungeon, dungeon)
+        rootDescription:CreateButton(text, SelectDungeon, dungeon)
     end
 end
 
@@ -351,6 +350,8 @@ local function BossRowOnLeave(row)
     end
 end
 
+local Spaced
+
 local function BossRowInit(row, data)
     local boss = data.boss
     local hasLoot = data.count > 0
@@ -399,6 +400,28 @@ end
 
 local dropsBosses = {} -- [dungeon] = the Dungeon drops entry
 
+-- The quest log's gaps between its rows (QuestLogQuests_UpdateButtonSpacing in
+-- QuestMapFrame.lua): 8 above the first header, 6 between headers, 2 from a
+-- header to its first row and 4 from a row to the next header.
+local GAPS = {
+    boss = { none = 8, boss = 6, wing = 4, item = 4 },
+    wing = { none = 4, boss = 6, wing = 4, item = 4 },
+    item = { boss = 2, wing = 2, item = 0 },
+}
+
+function Spaced(list)
+    local spaced, previous = {}, "none"
+    for _, data in ipairs(list) do
+        local gap = GAPS[data.kind][previous] or 0
+        if gap > 0 then
+            spaced[#spaced + 1] = { kind = "gap", height = gap }
+        end
+        spaced[#spaced + 1] = data
+        previous = data.kind
+    end
+    return spaced
+end
+
 function Refresh()
     if not panel then return end
     local dungeon = SelectedDungeon()
@@ -422,7 +445,7 @@ function Refresh()
         end
         AddBoss(list, drops, dungeon.drops)
     end
-    scrollBox:SetDataProvider(CreateDataProvider(list), ScrollBoxConstants.RetainScrollPosition)
+    scrollBox:SetDataProvider(CreateDataProvider(Spaced(list)), ScrollBoxConstants.RetainScrollPosition)
     -- The count line, like the quest log's "Quests: 14/40".
     local items, loot = {}, 0
     local function Count(itemID)
@@ -458,18 +481,12 @@ local function SetupPanel()
     panel:Hide()
 
     local background = panel:CreateTexture(nil, "BACKGROUND")
-    background:SetPoint("TOPLEFT", 0, -29)
-    background:SetPoint("BOTTOMRIGHT")
+    background:SetAllPoints()
     if C_Texture.GetAtlasInfo("QuestLog-main-background") then
         background:SetAtlas("QuestLog-main-background")
     else
         background:SetColorTexture(0, 0, 0, 0.8)
     end
-    local header = panel:CreateTexture(nil, "BACKGROUND")
-    header:SetPoint("TOPLEFT")
-    header:SetPoint("BOTTOMRIGHT", panel, "TOPRIGHT", 0, -29)
-    header:SetColorTexture(0, 0, 0, 1)
-
     -- The count box, drawn like the quest log's search and quest count boxes
     -- (InputBoxVisualTemplate) in the strip above the list, across its width.
     local count = CreateFrame("Frame", nil, panel)
@@ -488,10 +505,10 @@ local function SetupPanel()
     middle:SetAtlas("common-search-border-middle")
     middle:SetPoint("TOPLEFT", left, "TOPRIGHT")
     middle:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT")
-    countBosses = count:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-    countBosses:SetPoint("LEFT", 2, 0)
     countLoot = count:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
     countLoot:SetPoint("RIGHT", -5, 0)
+    countBosses = count:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    countBosses:SetPoint("RIGHT", countLoot, "LEFT", -12, 0)
 
     scrollBox = CreateFrame("Frame", nil, panel, "WowScrollBoxList")
     scrollBox:SetPoint("TOPLEFT", 0, -29)
@@ -501,9 +518,11 @@ local function SetupPanel()
     scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 8, 0)
 
     -- Insets and spacing like the quest log's list.
-    local view = CreateScrollBoxListLinearView(4, 4, 9, 6, 2)
+    local view = CreateScrollBoxListLinearView(0, 8, 9, 6, 0)
     view:SetElementFactory(function(factory, data)
-        if data.kind == "wing" then
+        if data.kind == "gap" then
+            factory("ForgedDungeonCompanionGapTemplate")
+        elseif data.kind == "wing" then
             factory("ForgedDungeonCompanionWingTemplate", WingRowInit)
         elseif data.kind == "boss" then
             factory("ForgedDungeonCompanionBossTemplate", BossRowInit)
@@ -512,6 +531,7 @@ local function SetupPanel()
         end
     end)
     view:SetElementExtentCalculator(function(index, data)
+        if data.kind == "gap" then return data.height end
         return data.kind == "wing" and 28 or 22
     end)
     ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, view)
@@ -578,8 +598,9 @@ function ns:SetupPanel()
 
     QuestMapFrame:HookScript("OnShow", RefreshMap)
     QuestMapFrame:HookScript("OnHide", RefreshMap)
+    -- Opening the map inside a dungeon opens the Dungeons tab on that dungeon.
     WorldMapFrame:HookScript("OnShow", function()
-        if showDungeons then ShowDungeons(true) end
+        if showDungeons or ns.CurrentDungeon() then ShowDungeons(true) end
     end)
     -- Blizzard sets the title when the quest log is shown or hidden: keep ours
     -- while the tab is open, and remember theirs for when it closes.

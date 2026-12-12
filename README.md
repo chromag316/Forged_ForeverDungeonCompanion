@@ -10,7 +10,8 @@ has no window, minimap button or slash command of its own.
 - Open the world map (**M**) with the quest log shown, and click the **Dungeons** tab.
 - The window is titled **Dungeon & Boss List** while the tab is open, and the map's breadcrumb
   reads **Dungeons > the dungeon**. Click the dungeon (or its arrow) to pick another. The list
-  is in level order; inside a dungeon, the tab opens on the dungeon you're in.
+  is in level order. Inside a dungeon, opening the map (**M**) opens the tab on the dungeon
+  you're in.
 - The line above the list counts the dungeon's bosses and the items they drop.
 - The bosses are listed in kill order, under their wing in Scarlet Monastery, Blackrock Spire,
   Dire Maul and Stratholme. Click a boss to show or hide its loot, with each item's drop chance.

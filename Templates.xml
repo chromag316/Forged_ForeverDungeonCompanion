@@ -1,5 +1,10 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/ ..\FrameXML\UI.xsd">
 
+    <!-- An empty row: the gaps between the list's rows. -->
+    <Frame name="ForgedDungeonCompanionGapTemplate" virtual="true">
+        <Size x="10" y="2"/>
+    </Frame>
+
     <!-- A wing's name over its bosses (Scarlet Monastery's Library...). -->
     <Frame name="ForgedDungeonCompanionWingTemplate" virtual="true">
         <Size x="290" y="28"/>
