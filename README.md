@@ -8,7 +8,7 @@ has no window, minimap button or slash command of its own.
 ## Usage
 
 - Open the world map (**M**) with the quest log shown, and click the **Dungeons** tab.
-- The window is titled **Dungeon & Boss List** while the tab is open, and the map's breadcrumb
+- The window is titled **Dungeon Loot** while the tab is open, and the map's breadcrumb
   reads **Dungeons > the dungeon**. Click the dungeon (or its arrow) to pick another. The list
   is in alphabetical order, with each dungeon's level. Closing the map takes it back to the normal map; inside a dungeon,
   opening the map (**M**) opens the tab on the dungeon you're in.

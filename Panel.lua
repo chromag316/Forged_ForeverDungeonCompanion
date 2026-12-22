@@ -13,7 +13,7 @@ local MEDIA = "Interface\\AddOns\\" .. addonName .. "\\Media\\Maps\\"
 local BLIZZARD_WIDTH, BLIZZARD_HEIGHT = 1002 / 1024, 668 / 1024 -- the map's part of Blizzard's images
 local PAINTED_HEIGHT = 683 / 1024                               -- and of the painted ones
 local OVERLAY_LEVEL = 9100                                      -- above the map, its pins and Dungeon Maps
-local TITLE = "Dungeon & Boss List"
+local TITLE = "Dungeon Loot"
 local PIN_ICON_SHARE = 0.36 -- the skull's share of the quest disc atlas's width: about half the dark disc inside its gold ring, like the quest pins' icons
 
 local panel, scrollBox, searchBox, filterButton, emptyText
