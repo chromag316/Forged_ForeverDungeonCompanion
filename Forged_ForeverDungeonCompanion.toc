@@ -9,5 +9,6 @@
 Data\Dungeons.lua
 Data\Maps.lua
 Core.lua
+Loot.lua
 Templates.xml
 Panel.lua

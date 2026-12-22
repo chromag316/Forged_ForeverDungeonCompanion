@@ -1,63 +1,26 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/ ..\FrameXML\UI.xsd">
 
-    <!-- An empty row: the gaps between the list's rows. -->
-    <Frame name="ForgedDungeonCompanionGapTemplate" virtual="true">
-        <Size x="10" y="2"/>
-    </Frame>
-
-    <!-- A wing's name over its bosses (Scarlet Monastery's Library...). -->
-    <Frame name="ForgedDungeonCompanionWingTemplate" virtual="true">
-        <Size x="290" y="28"/>
-        <Layers>
-            <Layer level="ARTWORK">
-                <FontString parentKey="Text" inherits="GameFontNormalLarge" justifyH="LEFT">
-                    <Anchors>
-                        <Anchor point="BOTTOMLEFT" x="10" y="4"/>
-                        <Anchor point="RIGHT" x="-8"/>
-                    </Anchors>
-                </FontString>
-            </Layer>
-        </Layers>
-    </Frame>
-
-    <!-- A boss: click to show or hide its loot. Built like the quest log's
-         zone headers (QuestLogHeaderTemplate in Blizzard_UIPanels_Game's
-         QuestMapFrame.xml): Blizzard's list header with the plus/minus on the
-         right, and the boss's level next to it. -->
-    <Button name="ForgedDungeonCompanionBossTemplate" inherits="ListHeaderVisualTemplate, ListHeaderCodeTemplate" virtual="true">
-        <Size x="289" y="22"/>
-        <Layers>
-            <Layer level="ARTWORK">
-                <FontString parentKey="Level" inherits="GameFontDisableSmall" justifyH="RIGHT">
-                    <Anchors>
-                        <Anchor point="RIGHT" x="-30"/>
-                    </Anchors>
-                </FontString>
-            </Layer>
-        </Layers>
-    </Button>
-
-    <!-- An item a boss drops, in line with the boss's name like the quest
-         log's quest titles under their header. -->
+    <!-- An item in the loot list: its name, and under it who drops it. -->
     <Button name="ForgedDungeonCompanionItemTemplate" virtual="true">
-        <Size x="289" y="22"/>
+        <Size x="289" y="36"/>
         <Layers>
             <Layer level="ARTWORK">
                 <Texture parentKey="Icon">
-                    <Size x="18" y="18"/>
+                    <Size x="30" y="30"/>
                     <Anchors>
-                        <Anchor point="LEFT" x="8"/>
+                        <Anchor point="LEFT" x="6"/>
                     </Anchors>
                 </Texture>
-                <FontString parentKey="Chance" inherits="GameFontDisable" justifyH="RIGHT">
-                    <Anchors>
-                        <Anchor point="RIGHT" x="-8"/>
-                    </Anchors>
-                </FontString>
                 <FontString parentKey="Name" inherits="GameFontNormalLeft" justifyH="LEFT" wordwrap="false">
                     <Anchors>
-                        <Anchor point="LEFT" relativeKey="$parent.Icon" relativePoint="RIGHT" x="6"/>
-                        <Anchor point="RIGHT" relativeKey="$parent.Chance" relativePoint="LEFT" x="-6"/>
+                        <Anchor point="TOPLEFT" x="43" y="-5"/>
+                        <Anchor point="TOPRIGHT" x="-8" y="-5"/>
+                    </Anchors>
+                </FontString>
+                <FontString parentKey="Source" inherits="GameFontDisableSmall" justifyH="LEFT" wordwrap="false">
+                    <Anchors>
+                        <Anchor point="BOTTOMLEFT" x="43" y="5"/>
+                        <Anchor point="BOTTOMRIGHT" x="-8" y="5"/>
                     </Anchors>
                 </FontString>
             </Layer>

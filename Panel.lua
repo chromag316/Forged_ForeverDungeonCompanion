@@ -3,8 +3,8 @@ local addonName, ns = ...
 -- The Dungeons tab of the world map. Forever's world map has the quest log at
 -- its side but hides the side tabs Blizzard's other game modes have, so the
 -- addon adds two of its own on the quest log's edge: Quests and Dungeons.
--- Dungeons lays a panel over the quest log (the bosses by name and each boss's
--- loot under it, by name), a breadcrumb of its own (Dungeons > dungeon > map
+-- Dungeons lays a panel over the quest log (the dungeon's loot by name, with a
+-- search box and a type filter over it), a breadcrumb of its own (Dungeons > dungeon > map
 -- level, each with a dropdown) over the map's, and the picked dungeon's map, with a skull on each boss,
 -- over the world map. Blizzard's frames are only hooked and covered; only the
 -- window's title text is set while the tab is open.
@@ -13,18 +13,16 @@ local MEDIA = "Interface\\AddOns\\" .. addonName .. "\\Media\\Maps\\"
 local BLIZZARD_WIDTH, BLIZZARD_HEIGHT = 1002 / 1024, 668 / 1024 -- the map's part of Blizzard's images
 local PAINTED_HEIGHT = 683 / 1024                               -- and of the painted ones
 local OVERLAY_LEVEL = 9100                                      -- above the map, its pins and Dungeon Maps
-local DUNGEON_DROPS = "Dungeon drops"
 local TITLE = "Dungeon & Boss List"
 local PIN_ICON_SHARE = 0.36 -- the skull's share of the quest disc atlas's width: about half the dark disc inside its gold ring, like the quest pins' icons
-local NO_LOOT_COLOR = GRAY_FONT_COLOR or CreateColor(0.5, 0.5, 0.5)
 
-local panel, scrollBox, countBosses, countLoot
+local panel, scrollBox, searchBox, filterButton, emptyText
 local overlay, art, noMapText, bar, homeButton, dungeonButton, viewButton
 local pins, pinByBoss = {}, {}
 local blizzardTitle
 local questsTab, dungeonsTab
 local showDungeons = false
-local expanded = {} -- [boss] = true while its loot is shown
+local namesLoading = false -- some of the listed dungeon's item names aren't there yet
 
 local function SelectedDungeon()
     return ns.DUNGEON_BY_MAP[ns.db.dungeon] or ns.DUNGEONS[1]
@@ -50,6 +48,15 @@ local UpdateBar
 local function SetPinHighlighted(pin, on)
     pin.HighlightTexture:SetShown(on)
     pin.LinkGlow:SetShown(on)
+end
+
+-- Lights up the skulls of the bosses that drop an item, as if they were hovered.
+local function HighlightSources(entry)
+    for _, pin in ipairs(pins) do SetPinHighlighted(pin, false) end
+    for _, source in ipairs(entry and entry.sources or {}) do
+        local pin = pinByBoss[source.boss]
+        if pin then SetPinHighlighted(pin, true) end
+    end
 end
 
 local function PinOnEnter(pin)
@@ -311,219 +318,144 @@ local function SetupBar()
     end)
 end
 
--- Boss list --------------------------------------------------------------------------
+-- Loot list --------------------------------------------------------------------------
 
-local function ItemRowInit(row, data)
-    row.itemID = data.item
-    -- Whole percents, rounded; a chance under 1% still shows as 1%.
-    row.Chance:SetText(data.chance and ("%d%%"):format(math.max(1, math.floor(data.chance + 0.5))) or "")
-    row.Icon:SetTexture(C_Item.GetItemIconByID(data.item))
+local function ViewName(dungeon, view)
+    return Views(dungeon)[view][2] or ("Level %d"):format(view)
+end
+
+-- The map level to switch to for an item: its first boss with a skull's, unless
+-- one of its bosses is on the level shown.
+local function OtherView(entry)
+    local dungeon = SelectedDungeon()
+    if not Views(dungeon) then return end
+    local shown, other = GetView(dungeon), nil
+    for _, source in ipairs(entry.sources) do
+        local pin = source.boss.pin
+        if pin and pin[1] == shown then return end
+        if pin and not other then other = pin[1] end
+    end
+    return other
+end
+
+local function ItemRowOnEnter(row)
+    local entry = row.entry
+    HighlightSources(entry)
+    GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+    GameTooltip:SetItemByID(entry.item)
+    if #entry.sources > 1 then
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine("Dropped by")
+        for _, source in ipairs(entry.sources) do
+            GameTooltip:AddDoubleLine(source.boss.name, ns.ChanceText(source.chance), 1, 1, 1, 1, 1, 1)
+        end
+    end
+    local other = OtherView(entry)
+    if other then
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(("Click to show the boss on %s."):format(ViewName(SelectedDungeon(), other)), 0, 1, 0)
+    end
+    GameTooltip:Show()
+end
+
+local function ItemRowOnLeave()
+    HighlightSources(nil)
+    GameTooltip_Hide()
+end
+
+local function ItemRowOnClick(row)
+    if IsModifiedClick() then
+        local _, link = C_Item.GetItemInfo(row.entry.item)
+        if link then HandleModifiedItemClick(link) end
+        return
+    end
+    local other = OtherView(row.entry)
+    if other then
+        PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+        ns.db.views[SelectedDungeon().map] = other
+        RefreshMap()
+        ItemRowOnEnter(row) -- lights up the skull now on the map
+    end
+end
+
+local function ItemRowInit(row, entry)
+    row.entry = entry
+    row.Icon:SetTexture(C_Item.GetItemIconByID(entry.item))
+    row.Source:SetText(ns.SourceText(entry))
     row.Name:SetText(RETRIEVING_ITEM_INFO or "")
     row.Name:SetTextColor(1, 1, 1)
-    local item = Item:CreateFromItemID(data.item)
+    local item = Item:CreateFromItemID(entry.item)
     item:ContinueOnItemLoad(function()
-        if row.itemID ~= data.item then return end -- the row shows another item by now
+        if row.entry ~= entry then return end -- the row shows another item by now
         row.Name:SetText(item:GetItemName())
         local color = item:GetItemQualityColor()
         if color then
             row.Name:SetTextColor(color.r, color.g, color.b)
         end
     end)
-    row:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetItemByID(self.itemID)
-        GameTooltip:Show()
-    end)
-    row:SetScript("OnLeave", GameTooltip_Hide)
-    row:SetScript("OnClick", function(self)
-        local _, link = C_Item.GetItemInfo(self.itemID)
-        if link then
-            HandleModifiedItemClick(link)
-        end
-    end)
+    row:SetScript("OnEnter", ItemRowOnEnter)
+    row:SetScript("OnLeave", ItemRowOnLeave)
+    row:SetScript("OnClick", ItemRowOnClick)
 end
 
--- Hovering a boss lights up its skull on the map, as if the skull were hovered.
-local function BossRowOnEnter(row)
-    local pin = row.boss and pinByBoss[row.boss]
-    if pin and pin:IsVisible() then
-        SetPinHighlighted(pin, true)
-    end
+local function RefreshList()
+    local found
+    found, namesLoading = ns.FilteredLoot(SelectedDungeon(), searchBox:GetText())
+    scrollBox:SetDataProvider(CreateDataProvider(found), ScrollBoxConstants.RetainScrollPosition)
+    emptyText:SetShown(#found == 0)
+    filterButton:ValidateResetState()
 end
 
-local function BossRowOnLeave(row)
-    local pin = row.boss and pinByBoss[row.boss]
-    if pin then
-        SetPinHighlighted(pin, false)
-    end
-end
-
-local Spaced
-
-local function BossRowInit(row, data)
-    local boss = data.boss
-    local hasLoot = data.count > 0
-    if not row.forgedHooked then
-        row.forgedHooked = true
-        local title = row:GetTitleRegion()
-        title:SetPoint("RIGHT", row.Level, "LEFT", -4, 0)
-        row:HookScript("OnEnter", BossRowOnEnter)
-        row:HookScript("OnLeave", BossRowOnLeave)
-    end
-    row.boss = boss
-    row:SetHeaderText(boss.name)
-    row.Level:SetText(boss.level and (LEVEL .. " " .. boss.level) or "")
-    row.CollapseButton:SetShown(hasLoot)
-    row:UpdateCollapsedState(not expanded[boss])
-    row:SetTooltipText(not hasLoot and "No loot known." or nil)
-    row:SetClickHandler(function()
-        if not hasLoot then return end
-        expanded[boss] = not expanded[boss] or nil
-        Refresh()
-    end)
-end
-
-local function WingRowInit(row, data)
-    row.Text:SetText(data.text)
-end
-
--- Items are listed by name. A name the client hasn't loaded yet is asked for, and
--- the list is sorted again when it comes (GET_ITEM_INFO_RECEIVED); until then
--- the item goes last.
-local waitingForNames = false
-
-local function ItemName(itemID)
-    local name = C_Item.GetItemNameByID(itemID)
-    if not name then
-        waitingForNames = true
-        C_Item.RequestLoadItemDataByID(itemID)
-    end
-    return name
-end
-
-local function ByName(a, b)
-    local na, nb = ItemName(a.item), ItemName(b.item)
-    if na and nb and na ~= nb then return na < nb end
-    if (na == nil) ~= (nb == nil) then return na ~= nil end
-    return a.item < b.item
-end
-
-local function AddBoss(list, boss, loot)
-    local count = 0
-    for i = 1, #loot, boss.drops and 1 or 2 do
-        count = count + 1
-    end
-    list[#list + 1] = { kind = "boss", boss = boss, count = count }
-    if expanded[boss] then
-        local items = {}
-        if boss.drops then
-            for _, itemID in ipairs(loot) do
-                items[#items + 1] = { kind = "item", item = itemID }
-            end
-        else
-            for i = 1, #loot, 2 do
-                items[#items + 1] = { kind = "item", item = loot[i], chance = loot[i + 1] }
-            end
-        end
-        table.sort(items, ByName)
-        for _, item in ipairs(items) do
-            list[#list + 1] = item
-        end
-    end
-end
-
--- The bosses by name, under their wing (wings keep the dungeon's order).
-local function SortedBosses(dungeon)
-    local bosses = {}
-    for i, boss in ipairs(dungeon.bosses) do
-        bosses[i] = boss
-    end
-    local wingIndex = {}
-    for i, boss in ipairs(dungeon.bosses) do
-        if boss.wing and not wingIndex[boss.wing] then
-            wingIndex[boss.wing] = i
-        end
-    end
-    table.sort(bosses, function(a, b)
-        local wa, wb = wingIndex[a.wing] or 0, wingIndex[b.wing] or 0
-        if wa ~= wb then return wa < wb end
-        return a.name < b.name
-    end)
-    return bosses
-end
-
-local dropsBosses = {} -- [dungeon] = the Dungeon drops entry
-
--- The quest log's gaps between its rows (QuestLogQuests_UpdateButtonSpacing in
--- QuestMapFrame.lua): 8 above the first header, 6 between headers, 2 from a
--- header to its first row and 4 from a row to the next header.
-local GAPS = {
-    boss = { none = 8, boss = 6, wing = 4, item = 4 },
-    wing = { none = 4, boss = 6, wing = 4, item = 4 },
-    item = { boss = 2, wing = 2, item = 0 },
-}
-
-function Spaced(list)
-    local spaced, previous = {}, "none"
-    for _, data in ipairs(list) do
-        local gap = GAPS[data.kind][previous] or 0
-        if gap > 0 then
-            spaced[#spaced + 1] = { kind = "gap", height = gap }
-        end
-        spaced[#spaced + 1] = data
-        previous = data.kind
-    end
-    return spaced
+-- The search or filter changed: the new list from its top.
+local function RefilterList()
+    RefreshList()
+    scrollBox:ScrollToBegin()
 end
 
 function Refresh()
     if not panel then return end
-    local dungeon = SelectedDungeon()
-    local list = {}
-    local wing
-    waitingForNames = false
-    for _, boss in ipairs(SortedBosses(dungeon)) do
-        if dungeon.wings and boss.wing and boss.wing ~= wing then
-            wing = boss.wing
-            list[#list + 1] = { kind = "wing", text = dungeon.wings[wing] }
-        end
-        AddBoss(list, boss, boss.loot)
-    end
-    if dungeon.drops then
-        local drops = dropsBosses[dungeon]
-        if not drops then
-            drops = { name = DUNGEON_DROPS, drops = true }
-            dropsBosses[dungeon] = drops
-        end
-        if dungeon.wings then
-            list[#list + 1] = { kind = "wing", text = DUNGEON_DROPS }
-        end
-        AddBoss(list, drops, dungeon.drops)
-    end
-    scrollBox:SetDataProvider(CreateDataProvider(Spaced(list)), ScrollBoxConstants.RetainScrollPosition)
-    -- The count line, like the quest log's "Quests: 14/40".
-    local items, loot = {}, 0
-    local function Count(itemID)
-        if not items[itemID] then
-            items[itemID] = true
-            loot = loot + 1
-        end
-    end
-    for _, boss in ipairs(dungeon.bosses) do
-        for i = 1, #boss.loot, 2 do Count(boss.loot[i]) end
-    end
-    for _, itemID in ipairs(dungeon.drops or {}) do Count(itemID) end
-    countBosses:SetFormattedText("Bosses: %s%d|r", HIGHLIGHT_FONT_COLOR_CODE, #dungeon.bosses)
-    countLoot:SetFormattedText("Loot: %s%d|r", HIGHLIGHT_FONT_COLOR_CODE, loot)
+    RefreshList()
     RefreshMap()
 end
 
+-- Another dungeon has other item types and wings: the search and filter start over.
+local function SetDungeon(dungeon)
+    if ns.db.dungeon == dungeon.map then return end
+    ns.db.dungeon = dungeon.map
+    ns.ClearFilter()
+    searchBox:SetText("")
+    scrollBox:ScrollToBegin()
+end
+
 function SelectDungeon(dungeon)
-    if ns.db.dungeon ~= dungeon.map then
-        ns.db.dungeon = dungeon.map
-        scrollBox:ScrollToBegin()
-    end
+    SetDungeon(dungeon)
     Refresh()
+end
+
+-- The filter menu: the auction house's item types, those the dungeon drops, and
+-- its wings.
+local function FilterMenu(dropdown, rootDescription)
+    local dungeon = SelectedDungeon()
+    local function ToggleType(node)
+        ns.ToggleType(node)
+        RefilterList()
+    end
+    local function AddTypes(description, node)
+        for _, child in ipairs(node.children) do
+            AddTypes(description:CreateCheckbox(child.label, ns.IsTypePicked, ToggleType, child), child)
+        end
+    end
+    if dungeon.wings then rootDescription:CreateTitle(TYPE or "Type") end
+    AddTypes(rootDescription, ns.DungeonLoot(dungeon).types)
+    if dungeon.wings then
+        rootDescription:CreateTitle("Wing")
+        for wing, name in ipairs(dungeon.wings) do
+            rootDescription:CreateCheckbox(name, ns.IsWingPicked, function(index)
+                ns.ToggleWing(index)
+                RefilterList()
+            end, wing)
+        end
+    end
 end
 
 local function SetupPanel()
@@ -535,7 +467,7 @@ local function SetupPanel()
     panel:EnableMouse(true) -- keeps clicks from reaching the quest log underneath
     panel:Hide()
 
-    -- The list's background starts below the strip with the count box, as the
+    -- The list's background starts below the strip with the search box, as the
     -- quest log's does; the strip shows the window's own rock background
     -- (PortraitFrameTexturedBaseTemplate's Bg), as it does behind the quest
     -- log's search box.
@@ -553,28 +485,23 @@ local function SetupPanel()
     else
         background:SetColorTexture(0, 0, 0, 0.8)
     end
-    -- The count box, drawn like the quest log's search and quest count boxes
-    -- (InputBoxVisualTemplate) in the strip above the list, across its width.
-    local count = CreateFrame("Frame", nil, panel)
-    count:SetPoint("TOPLEFT", 6, -2)
-    count:SetPoint("TOPRIGHT", -2, -2)
-    count:SetHeight(20)
-    local left = count:CreateTexture(nil, "BACKGROUND")
-    left:SetAtlas("common-search-border-left")
-    left:SetSize(8, 20)
-    left:SetPoint("LEFT", -5, 0)
-    local right = count:CreateTexture(nil, "BACKGROUND")
-    right:SetAtlas("common-search-border-right")
-    right:SetSize(8, 20)
-    right:SetPoint("RIGHT")
-    local middle = count:CreateTexture(nil, "BACKGROUND")
-    middle:SetAtlas("common-search-border-middle")
-    middle:SetPoint("TOPLEFT", left, "TOPRIGHT")
-    middle:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT")
-    countLoot = count:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-    countLoot:SetPoint("RIGHT", -5, 0)
-    countBosses = count:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-    countBosses:SetPoint("RIGHT", countLoot, "LEFT", -12, 0)
+    -- The search box where the quest log has its own, and the auction house's
+    -- filter button (its red X clears the filter) next to it.
+    filterButton = CreateFrame("DropdownButton", nil, panel, "WowStyle1FilterDropdownTemplate")
+    filterButton:SetPoint("TOPRIGHT", -4, -3)
+    filterButton:SetIsDefaultCallback(ns.IsFilterDefault)
+    filterButton:SetDefaultCallback(function()
+        ns.ClearFilter()
+        RefilterList()
+    end)
+    filterButton:SetupMenu(FilterMenu)
+    searchBox = CreateFrame("EditBox", nil, panel, "SearchBoxTemplate")
+    searchBox:SetPoint("TOPLEFT", 6, -2)
+    searchBox:SetPoint("RIGHT", filterButton, "LEFT", -8, 0)
+    searchBox:SetHeight(20)
+    searchBox:HookScript("OnTextChanged", function()
+        if panel:IsVisible() then RefilterList() end
+    end)
 
     scrollBox = CreateFrame("Frame", nil, panel, "WowScrollBoxList")
     scrollBox:SetPoint("TOPLEFT", 0, -29)
@@ -583,24 +510,15 @@ local function SetupPanel()
     scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 8, 0)
     scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 8, 0)
 
-    -- Insets and spacing like the quest log's list.
-    local view = CreateScrollBoxListLinearView(0, 8, 9, 6, 0)
-    view:SetElementFactory(function(factory, data)
-        if data.kind == "gap" then
-            factory("ForgedDungeonCompanionGapTemplate")
-        elseif data.kind == "wing" then
-            factory("ForgedDungeonCompanionWingTemplate", WingRowInit)
-        elseif data.kind == "boss" then
-            factory("ForgedDungeonCompanionBossTemplate", BossRowInit)
-        else
-            factory("ForgedDungeonCompanionItemTemplate", ItemRowInit)
-        end
-    end)
-    view:SetElementExtentCalculator(function(index, data)
-        if data.kind == "gap" then return data.height end
-        return data.kind == "wing" and 28 or 22
-    end)
+    -- Insets like the quest log's list.
+    local view = CreateScrollBoxListLinearView(6, 8, 9, 6, 2)
+    view:SetElementInitializer("ForgedDungeonCompanionItemTemplate", ItemRowInit)
+    view:SetElementExtent(36)
     ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, view)
+    emptyText = panel:CreateFontString(nil, "ARTWORK", "GameFontDisable")
+    emptyText:SetPoint("TOP", scrollBox, "TOP", 0, -40)
+    emptyText:SetText("No items found.")
+    emptyText:Hide()
 end
 
 -- Tabs -------------------------------------------------------------------------------
@@ -612,10 +530,7 @@ local function ShowDungeons(show)
     panel:SetShown(show)
     if show then
         local current = ns.CurrentDungeon()
-        if current and ns.db.dungeon ~= current.map then
-            ns.db.dungeon = current.map
-            scrollBox:ScrollToBegin()
-        end
+        if current then SetDungeon(current) end
         Refresh()
     else
         RefreshMap()
@@ -681,16 +596,16 @@ function ns:SetupPanel()
             end
         end)
     end
-    -- Item names coming in: sort the open loot again, once per burst.
+    -- Item names coming in: search and sort the loot again, once per burst.
     local names = CreateFrame("Frame")
     local pending = false
     names:RegisterEvent("GET_ITEM_INFO_RECEIVED")
     names:SetScript("OnEvent", function()
-        if not waitingForNames or pending or not panel:IsVisible() then return end
+        if not namesLoading or pending or not panel:IsVisible() then return end
         pending = true
         C_Timer.After(0.2, function()
             pending = false
-            if panel:IsVisible() then Refresh() end
+            if panel:IsVisible() then RefreshList() end
         end)
     end)
     -- A quest picked on the map opens its details in the quest log.
