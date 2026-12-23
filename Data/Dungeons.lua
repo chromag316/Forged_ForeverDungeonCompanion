@@ -8,7 +8,7 @@
 local _, ns = ...
 
 -- ns.DUNGEONS[i] = { map = instance map ID, name, wings = { names } | nil, bosses = {
---   { name, encounter = DungeonEncounter ID | rare = true (a rare, which has none), npc = NPC ID, level, wing = index | nil,
+--   { name, encounter = DungeonEncounter ID | nil, rare = true | nil, npc = NPC ID, level, wing = index | nil,
 --     pin = { map view, x, y } | nil: where the boss is on the map, 0-1 from its top left,
 --     loot = { itemID, chance in percent (0 = unknown), itemID, chance, ... } } },
 --   drops = { itemIDs } | nil: low-chance items many of its bosses drop }
@@ -26,7 +26,7 @@ ns.DUNGEONS = {
       bosses = {
         { name = "Rhahk'Zor", encounter = 2741, npc = 644, level = 19, pin = { 1, 0.3859, 0.6088 }, loot = { 5187, 95, 273289, 33.2, 872, 5 } },
         { name = "Sneed", encounter = 2742, npc = 643, level = 20, pin = { 1, 0.5030, 0.8653 }, loot = { 5195, 65, 1937, 48, 5194, 35, 273293, 32.9, 285292, 30, 2169, 22, 273092, 6.8 } },
-        { name = "Miner Johnson", encounter = 3676, npc = 3586, level = 19, pin = { 1, 0.5270, 0.5038 }, loot = { 5444, 65, 5443, 35 } },
+        { name = "Miner Johnson", encounter = 3676, rare = true, npc = 3586, level = 19, pin = { 1, 0.5270, 0.5038 }, loot = { 5444, 65, 5443, 35 } },
         { name = "Gilnid", encounter = 2743, npc = 1763, level = 20, pin = { 1, 0.6028, 0.5705 }, loot = { 5199, 55, 1156, 45, 273297, 33.5 } },
         { name = "Captain Greenskin", encounter = 2744, npc = 647, level = 20, pin = { 2, 0.5821, 0.4035 }, loot = { 5201, 40, 5200, 30, 10403, 30 } },
         { name = "Mr. Smite", encounter = 2745, npc = 646, level = 20, pin = { 2, 0.5607, 0.2649 }, loot = { 5192, 40, 5196, 40, 284715, 24.6, 7230, 20 } },
@@ -298,8 +298,8 @@ ns.DUNGEONS = {
     { map = 329, name = "Stratholme",
       wings = { "Main Gate", "Service Entrance" },
       bosses = {
-        { name = "Hearthsinger Forresten", encounter = 473, npc = 10558, level = 57, wing = 1, pin = { 1, 0.8473, 0.4542 }, loot = { 13378, 20, 13379, 20, 13383, 20, 13384, 20, 16682, 20 } },
-        { name = "Timmy the Cruel", encounter = 474, npc = 10808, level = 58, wing = 1, loot = { 13400, 20, 13401, 20, 13402, 20, 13403, 20, 16724, 20 } },
+        { name = "Hearthsinger Forresten", encounter = 473, rare = true, npc = 10558, level = 57, wing = 1, pin = { 1, 0.8473, 0.4542 }, loot = { 13378, 20, 13379, 20, 13383, 20, 13384, 20, 16682, 20 } },
+        { name = "Timmy the Cruel", encounter = 474, rare = true, npc = 10808, level = 58, wing = 1, loot = { 13400, 20, 13401, 20, 13402, 20, 13403, 20, 16724, 20 } },
         { name = "Malor the Zealous", encounter = 476, npc = 11032, level = 60, wing = 1, pin = { 1, 0.3045, 0.4004 }, loot = { 276397, 50, 276399, 50 } },
         { name = "Cannon Master Willey", encounter = 475, npc = 10997, level = 60, wing = 1, pin = { 1, 0.0359, 0.5014 }, loot = { 13380, 10, 13381, 10, 13382, 10, 16708, 10, 18721, 10, 22403, 10, 22404, 10, 22405, 10, 22406, 10, 22407, 10, 12839, 6, 21524, 100, 13377, 100 } },
         { name = "Archivist Galford", encounter = 477, npc = 10811, level = 60, wing = 1, pin = { 1, 0.2713, 0.7513 }, loot = { 13385, 20, 13386, 20, 13387, 20, 16692, 20, 18716, 20, 22897, 14, 22206, 100, 12811, 18 } },
@@ -308,7 +308,7 @@ ns.DUNGEONS = {
         { name = "Crimson Hammersmith", encounter = 2796, npc = 11120, level = 60, wing = 1, loot = { 276404, 50, 276419, 50, 18781, 40, 12811, 4 } },
         { name = "Ezra Grimm", encounter = 2797, npc = 11058, level = 61, wing = 1, loot = { 276394, 50, 276395, 50, 273129, 100 } },
         { name = "Postmaster Malown", encounter = 2798, npc = 11143, level = 60, wing = 1, loot = { 13388, 16.7, 13389, 16.7, 13390, 16.7, 13391, 16.7, 13392, 16.7, 13393, 16.7 } },
-        { name = "Skul", encounter = 2799, npc = 10393, level = 58, wing = 1, pin = { 1, 0.7836, 0.4766 }, loot = { 13394, 33.3, 13395, 33.3, 13396, 33.3 } },
+        { name = "Skul", encounter = 2799, rare = true, npc = 10393, level = 58, wing = 1, pin = { 1, 0.7836, 0.4766 }, loot = { 13394, 33.3, 13395, 33.3, 13396, 33.3 } },
         { name = "Jarien and Sothos", encounter = 3760, npc = 16101, level = 60, wing = 1, loot = { 22301, 50, 22328, 50, 22327, 33.3, 22329, 33.3, 22334, 33.3 } },
         { name = "Baroness Anastari", encounter = 479, npc = 10436, level = 59, wing = 2, pin = { 2, 0.7495, 0.4685 }, loot = { 13534, 20, 13535, 20, 13537, 20, 13538, 20, 13539, 20, 16704, 20, 18728, 20, 18729, 20, 18730, 20, 273131, 100, 13514, 20 } },
         { name = "Nerub'enkan", encounter = 480, npc = 10437, level = 60, wing = 2, pin = { 2, 0.5637, 0.4690 }, loot = { 13529, 20, 13530, 20, 13531, 20, 13532, 20, 13533, 20, 16675, 20, 18738, 20, 18739, 20, 18740, 20, 13508, 20 } },
@@ -317,7 +317,7 @@ ns.DUNGEONS = {
         { name = "Ramstein the Gorger", encounter = 483, npc = 10439, level = 61, wing = 2, pin = { 2, 0.4511, 0.1991 }, loot = { 13372, 14.3, 13373, 14.3, 13374, 14.3, 13375, 14.3, 13515, 14.3, 16737, 14.3, 18723, 14.3, 12735, 100 } },
         { name = "Baron Rivendare", encounter = 484, npc = 10440, level = 62, wing = 2, pin = { 2, 0.3722, 0.1993 }, loot = { 22408, 20, 22409, 20, 22410, 20, 22411, 20, 22412, 20, 13340, 14.1, 13344, 14.1, 13345, 14.1, 13346, 14.1, 13349, 14.1, 13361, 14.1, 13368, 14.1, 16668, 11.1, 16678, 11.1, 16687, 11.1, 16694, 11.1, 16699, 11.1, 16709, 11.1, 16719, 11.1, 16728, 11.1, 16732, 11.1 } },
         { name = "Black Guard Swordsmith", encounter = 2795, npc = 11121, level = 62, wing = 2, loot = { 18783, 40, 276434, 33.3, 276455, 33.3, 276456, 33.3 } },
-        { name = "Stonespine", encounter = 2800, npc = 10809, level = 60, wing = 2, pin = { 2, 0.5651, 0.1649 }, loot = { 13397, 33.3, 13399, 33.3, 13954, 33.3 } },
+        { name = "Stonespine", encounter = 2800, rare = true, npc = 10809, level = 60, wing = 2, pin = { 2, 0.5651, 0.1649 }, loot = { 13397, 33.3, 13399, 33.3, 13954, 33.3 } },
       },
       drops = { 13353, 13505, 284587, 5759, 7910 },
     },
@@ -334,7 +334,7 @@ ns.DUNGEONS = {
         { name = "Witherfang", encounter = 3353, npc = 250483, loot = { 271203, 32.3, 271202, 30.7, 271201, 25 } },
         { name = "The Abandoned", encounter = 3357, npc = 250631, loot = { 271207, 36.5, 271208, 32.6, 271216, 30.9 } },
         { name = "The Butcher", encounter = 3355, loot = {  } },
-        { name = "Lordaeron Captain", encounter = 3408, npc = 255699, loot = {  } },
+        { name = "Lordaeron Captain", encounter = 3408, rare = true, npc = 255699, loot = {  } },
         { name = "Viktor the Vile", encounter = 3411, npc = 256035, loot = { 271212, 37.1, 271211, 33, 271218, 29.8 } },
         { name = "Bjork", encounter = 3412, npc = 256097, loot = { 271210, 34.6, 271217, 33.3, 271209, 32 } },
         { name = "Rath'mael", encounter = 3354, npc = 250657, loot = { 271213, 40.1, 271214, 30.1, 271215, 29.6, 273085, 7.3, 273103, 6.5 } },
@@ -355,7 +355,7 @@ ns.DUNGEONS = {
         { name = "Mana Devourer", encounter = 3300, npc = 246008, loot = { 273041, 40.6, 273042, 35, 273040, 24.5 } },
         { name = "Mana Elemental", encounter = 3301, npc = 246016, loot = { 273045, 35.8, 273044, 34.9, 273043, 29.2 } },
         { name = "Unstable Sentinel", encounter = 3302, npc = 246017, loot = { 273047, 35.4, 273046, 32.9, 273048, 31.7, 273099, 7.7 } },
-        { name = "Lyn the Ignored", encounter = 3310, npc = 247032, loot = { 273054, 46.1, 273055, 30.8, 273053, 23.1 } },
+        { name = "Lyn the Ignored", encounter = 3310, rare = true, npc = 247032, loot = { 273054, 46.1, 273055, 30.8, 273053, 23.1 } },
         { name = "Atrexis the Grave Knight", encounter = 3311, npc = 247126, loot = { 273036, 37.9, 273032, 31, 273033, 31 } },
         { name = "Mana Wraith", encounter = 3312, npc = 246931, loot = {  } },
         { name = "Shade of the Archmage", encounter = 3303, npc = 246020, loot = { 273052, 33.4, 273049, 33.3, 273051, 33.3, 273103, 7.7 } },
@@ -409,7 +409,7 @@ ns.DUNGEONS = {
         { name = "Venomridge", encounter = 3501, npc = 261813, loot = { 280017, 33.4, 280015, 33.3, 280016, 33.3 } },
         { name = "Direhorn Matriarch", encounter = 3507, npc = 262127, loot = { 280045, 33.4, 280021, 33.3, 280022, 33.3 } },
         { name = "Cinder", encounter = 3503, npc = 261974, loot = { 280028, 50, 280029, 50 } },
-        { name = "King Op", encounter = 3504, npc = 261993, loot = { 280026, 50, 280027, 50 } },
+        { name = "King Op", encounter = 3504, rare = true, npc = 261993, loot = { 280026, 50, 280027, 50 } },
         { name = "Snowtalon", encounter = 3597, npc = 262297, loot = { 280026, 50, 280027, 50 } },
         { name = "Bolt", encounter = 3505, npc = 262081, loot = { 280031, 50, 280032, 50 } },
         { name = "Vitrix", encounter = 3600, npc = 272561, loot = { 280026, 16.7, 280027, 16.7, 280028, 16.7, 280029, 16.7, 280031, 16.7, 280032, 16.5 } },

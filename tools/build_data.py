@@ -116,7 +116,8 @@ ENCOUNTER_NPC_NAMES = {
     "Overseer Mugg": ["Overlord Mugg"],
 }
 
-# Rare elites inside the dungeons, which have no encounter: name and, in a
+# Rare elites inside the dungeons that have no encounter (those that have one
+# are told by the client's rank, see read_rares): name and, in a
 # dungeon with wings, the wing. (Outside the instance, so not here: Trigore,
 # Boahn, Digmaster Shovelphlange, Marisa du'Paige, Dire Maul's arena.)
 RARES = {
@@ -638,6 +639,12 @@ def read_itemdb(folder):
     return quality
 
 
+def read_rares(folder):
+    """The NPCs the live client was sent as rare elite (2) or rare (4)."""
+    with open(os.path.join(folder, "creature_details.enUS.json"), encoding="utf-8") as f:
+        return {int(i) for i, d in json.load(f)["creatures"].items() if d.get("classification") in (2, 4)}
+
+
 def read_spawns(folder, npc_ids):
     """{ npcID: [(map, x, y, z)] } of each NPC's spawns in ForeverCore's world
     baseline (its creature table)."""
@@ -807,6 +814,7 @@ def main():
         print("  no pin for NPC %s on map %d" % (ids, map_id), file=sys.stderr)
         return None
 
+    rares = read_rares(args.eglink)
     out_dungeons = []
     for map_id, name, wings in DUNGEONS:
         rows = [r for r in encounters if int(r["MapID"]) == map_id and r["DifficultyID"] in DIFFICULTIES]
@@ -835,7 +843,7 @@ def main():
             wing = wing_of.get(enc_name)
             if wings and wing is None:
                 print("  %s: %s is in no wing" % (name, enc_name), file=sys.stderr)
-            bosses.append(dict(encounter=enc_id, name=enc_name, npcs=ids, pin=pin_for(map_id, ids, enc_name), level=max(levels) if levels else None,
+            bosses.append(dict(encounter=enc_id, rare=enc_id is None or bool(ids and ids[0] in rares), name=enc_name, npcs=ids, pin=pin_for(map_id, ids, enc_name), level=max(levels) if levels else None,
                                wing=wing, loot=sorted(loot.items(), key=lambda kv: (-quality.get(kv[0], 0), -kv[1], kv[0]))))
             if not loot:
                 print("  %s: %s has no loot" % (name, enc_name), file=sys.stderr)
@@ -880,7 +888,7 @@ def write_lua(path, dungeons):
         "local _, ns = ...",
         "",
         "-- ns.DUNGEONS[i] = { map = instance map ID, name, wings = { names } | nil, bosses = {",
-        "--   { name, encounter = DungeonEncounter ID | rare = true (a rare, which has none), npc = NPC ID, level, wing = index | nil,",
+        "--   { name, encounter = DungeonEncounter ID | nil, rare = true | nil, npc = NPC ID, level, wing = index | nil,",
         "--     pin = { map view, x, y } | nil: where the boss is on the map, 0-1 from its top left,",
         "--     loot = { itemID, chance in percent (0 = unknown), itemID, chance, ... } } },",
         "--   drops = { itemIDs } | nil: low-chance items many of its bosses drop }",
@@ -893,7 +901,11 @@ def write_lua(path, dungeons):
         lines.append("      bosses = {")
         for b in d["bosses"]:
             loot = ", ".join("%d, %s" % (item, ("%.1f" % c).rstrip("0").rstrip(".")) for item, c in b["loot"])
-            fields = ["name = %s" % lua_str(b["name"]), "encounter = %d" % b["encounter"] if b["encounter"] else "rare = true"]
+            fields = ["name = %s" % lua_str(b["name"])]
+            if b["encounter"]:
+                fields.append("encounter = %d" % b["encounter"])
+            if b["rare"]:
+                fields.append("rare = true")
             if b["npcs"]:
                 fields.append("npc = %d" % b["npcs"][0])
             if b["level"]:
