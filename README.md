@@ -25,8 +25,8 @@ has no window, minimap button or slash command of its own.
   map filter. Dungeons with
   several levels or wings get a third breadcrumb button to pick the level.
 - A skull on the map marks each boss; hover it for the boss's name.
-  Skulls are on Blizzard's maps only: the painted maps (Zul'Farrak, Upper
-  Blackrock Spire and Forever's own dungeons) have none, nor do bosses that are summoned or roam.
+  The maps of Zul'Farrak and Forever's own dungeons have none, nor do bosses that are summoned
+  or roam.
 - **Quests** brings back the quest log and the world map.
 
 ## Dungeons
@@ -66,15 +66,25 @@ folder and enable it on the character select screen.
 Drop chances are what those tables say, not live counts; treat them as rough. Item names, icons
 and tooltips come from the game itself, in your client's language.
 
-The dungeon maps in `Media/Maps` are Blizzard Entertainment's maps from World of Warcraft, and
-Dungeon Journal's painted maps for the dungeons Blizzard has none of, included for this free,
+## Maps
+
+The maps of Forever's own dungeons are by **Santiago Reyes**, from his
+[Atlas de Azeroth: Forever](https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever), used
+under the permission he gives addon makers there. They are only resized to fit the game; his
+credit is on each map. Thank you, Santiago! These are The Hall of Thanes, Ruins of Lordaeron,
+Excavation Site: Wetlands, City of Dalaran, The Drowned City, Krol'dok Stronghold, Alcaz Prison,
+Blackmaw Hold and The Shaper's Terrace. The second Alcaz Prison map uses original illustrations
+by Nysha (@nyswhj) and PaliBadguy (@pali.bdguy), as credited on it.
+
+The other maps are Blizzard Entertainment's, from World of Warcraft, included for this free,
 non-commercial addon under Blizzard's policy for fan and add-on use. World of Warcraft and its
 names, art and data belong to Blizzard Entertainment.
 
 ## License
 
-The addon's code (Lua, XML and `tools/build_data.py`) is [MIT](LICENSE), © 2026 Chromag316.
+The addon's code (Lua, XML and the scripts in `tools`) is [MIT](LICENSE), © 2026 Chromag316.
 
 The generated dungeon data, `Data/Dungeons.lua`, is built from the GPL-licensed databases above,
-so it is [GPL-3.0](Data/LICENSE). The map images in `Media/Maps` are © Blizzard Entertainment and
-not covered by either license.
+so it is [GPL-3.0](Data/LICENSE). The map images in `Media/Maps` belong to Santiago Reyes and
+Blizzard Entertainment (see [Maps](#maps)) and are not covered by either license. To use Santiago
+Reyes's maps elsewhere, follow the terms on his site.

@@ -119,22 +119,23 @@ ENCOUNTER_NPC_NAMES = {
 
 # The uiMap each view in Data/Maps.lua shows, in its order (Blizzard's maps are
 # the classic uiMaps' images; None = a painted map, which has no world bounds,
-# so its bosses get no pin). Dungeons left out have only painted maps.
+# so its bosses get no pin). Dungeons left out have only painted maps. Blackrock
+# Spire's seventh level is from before the uiMaps and has none, but shares the
+# other six's bounds.
 VIEW_UIMAPS = {
     389: [213], 36: [291, 292], 43: [279], 33: [310, 316, 313, 315], 48: [221, 222, 223],
     34: [225], 90: [226, 227, 228, 229], 47: [301], 189: [302, 303, 304, 305], 129: [300],
     70: [230, 231], 349: [280, 281], 109: [220], 230: [242, 243],
-    229: [253, 252, 251, 250, 254, 255, None], 429: [239, 240, 236, 237, 238, 235], 329: [317, 318],
+    229: [253, 252, 251, 250, 254, 255, 255], 429: [239, 240, 236, 237, 238, 235], 329: [317, 318],
 }
-# Bosses whose view the rooms can't tell (Blackrock Spire's six floors share one
-# box and Forever renumbered its rooms): the view, read off the skulls on
-# Blizzard's maps, or None for no pin (Upper Blackrock Spire's bosses: its map
-# is a painted one).
+# Bosses whose view the rooms can't tell (Blackrock Spire's seven floors share
+# one box and Forever renumbered its rooms): the view, read off the skulls on
+# Blizzard's maps, or None for no pin.
 PIN_VIEWS = {
     (229, "Highlord Omokk"): 2, (229, "Shadow Hunter Vosh'gajin"): 3, (229, "War Master Voone"): 4,
     (229, "Mother Smolderweb"): 3, (229, "Quartermaster Zigris"): 5, (229, "Halycon"): 5,
     (229, "Overlord Wyrmthalak"): 6, (229, "Pyroguard Emberseer"): 6,
-    (229, "Warchief Rend Blackhand"): None, (229, "The Beast"): None, (229, "General Drakkisath"): None,
+    (229, "Warchief Rend Blackhand"): 7, (229, "The Beast"): 7, (229, "General Drakkisath"): 7,
 }
 GROUP_MARGIN = 2.0  # yards a spawn may lie outside a room's box and still be in it
 

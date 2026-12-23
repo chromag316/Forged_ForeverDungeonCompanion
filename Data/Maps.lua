@@ -2,8 +2,9 @@ local _, ns = ...
 
 -- Dungeon maps (Media\Maps), by instance map ID. Each lists its views in the
 -- dropdown's order: an image in Media\Maps and its name in the dropdown.
--- Blizzard's own maps come first; Dungeon Journal's painted maps (named ...Map
--- or ...Map2) only where Blizzard has none. The images are 1024 x 1024:
+-- Forever's own dungeons use Santiago Reyes's maps (Atlas de Azeroth: Forever,
+-- sreyesmaps.com); the rest is Blizzard's art. The painted maps are the ones
+-- named ...Map or ...Map2. The images are 1024 x 1024:
 -- Blizzard's have the map in the top-left 1002 x 668, the painted ones fill the
 -- width, with the map in the top 683 rows.
 ns.MAPS = {
@@ -31,8 +32,8 @@ ns.MAPS = {
     [229] = {                                                          -- Blackrock Spire
         { "LowerBlackrockSpire1", "Lower - Level 1" }, { "LowerBlackrockSpire2", "Lower - Level 2" },
         { "LowerBlackrockSpire3", "Lower - Level 3" }, { "LowerBlackrockSpire4", "Lower - Level 4" },
-        { "LowerBlackrockSpire5", "Lower - Level 5" }, { "LowerBlackrockSpire6", "Lower - Level 6" },
-        { "UpperBlackrockSpireMap", "Upper" },
+        { "LowerBlackrockSpire5", "Lower/Upper - Level 5" }, { "LowerBlackrockSpire6", "Lower/Upper - Level 6" },
+        { "BlackrockSpire7", "Upper" },
     },
     [429] = {                                                          -- Dire Maul
         { "DireMaul5", "East - Level 1" },
