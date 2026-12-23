@@ -4,6 +4,9 @@
     <Button name="ForgedDungeonCompanionItemTemplate" virtual="true">
         <Size x="289" y="36"/>
         <Layers>
+            <Layer level="BACKGROUND">
+                <Texture parentKey="Selected" file="Interface\QuestFrame\UI-QuestLogTitleHighlight" alphaMode="ADD" alpha="0.4" setAllPoints="true" hidden="true"/>
+            </Layer>
             <Layer level="ARTWORK">
                 <Texture parentKey="Icon">
                     <Size x="30" y="30"/>

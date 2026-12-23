@@ -6,7 +6,6 @@ Sources (each passed on the command line):
   --wago      folder with CSV exports of the Forever client's tables from
               wago.tools (https://wago.tools/db2/<Table>/csv?build=<build>):
               DungeonEncounter.csv (the bosses, their names and order),
-              LFGDungeons.csv and ContentTuning.csv (each dungeon's level),
               ItemSparse.csv (item quality), WMOAreaTable_forever.csv (room names);
               UiMapAssignment_classic.csv and WMOAreaTable_classic.csv from a
               Burning Crusade Classic build (the dungeon maps' world bounds and the
@@ -40,37 +39,37 @@ import re
 import sys
 from collections import defaultdict
 
-# The dungeons: instance map ID, LFGDungeons ID (for the level), name, in no
-# particular order (the addon sorts by level). Wings: the boss list's sections, each with its bosses' encounter names.
+# The dungeons: instance map ID, name, in no particular order (the
+# addon sorts by name). Wings: the boss list's sections, each with its bosses' encounter names.
 DUNGEONS = [
-    (389, 3, "Ragefire Chasm", None),
-    (36, 5, "The Deadmines", None),
-    (43, 1, "Wailing Caverns", None),
-    (33, 7, "Shadowfang Keep", None),
-    (48, 9, "Blackfathom Deeps", None),
-    (34, 11, "The Stockade", None),
-    (90, 13, "Gnomeregan", None),
-    (47, 15, "Razorfen Kraul", None),
-    (189, 17, "Scarlet Monastery", [
+    (389, "Ragefire Chasm", None),
+    (36, "The Deadmines", None),
+    (43, "Wailing Caverns", None),
+    (33, "Shadowfang Keep", None),
+    (48, "Blackfathom Deeps", None),
+    (34, "The Stockade", None),
+    (90, "Gnomeregan", None),
+    (47, "Razorfen Kraul", None),
+    (189, "Scarlet Monastery", [
         ("Graveyard", ["Interrogator Vishas", "Bloodmage Thalnos"]),
         ("Library", ["Houndmaster Loksey", "Arcanist Doan"]),
         ("Armory", ["Herod"]),
         ("Cathedral", ["High Inquisitor Fairbanks", "High Inquisitor Whitemane"]),
     ]),
-    (129, 19, "Razorfen Downs", None),
-    (70, 21, "Uldaman", None),
-    (209, 23, "Zul'Farrak", None),
-    (349, 25, "Maraudon", None),
-    (109, 27, "Sunken Temple", None),
-    (230, 29, "Blackrock Depths", None),
-    (229, 31, "Blackrock Spire", [
+    (129, "Razorfen Downs", None),
+    (70, "Uldaman", None),
+    (209, "Zul'Farrak", None),
+    (349, "Maraudon", None),
+    (109, "Sunken Temple", None),
+    (230, "Blackrock Depths", None),
+    (229, "Blackrock Spire", [
         ("Lower", ["Highlord Omokk", "Shadow Hunter Vosh'gajin", "War Master Voone", "Mother Smolderweb",
                    "Urok Doomhowl", "Quartermaster Zigris", "Halycon", "Gizrul the Slavener",
                    "Overlord Wyrmthalak"]),
         ("Upper", ["Pyroguard Emberseer", "Warchief Rend Blackhand", "The Beast", "General Drakkisath",
                    "Lord Valthalak", "Mor Grayhoof"]),
     ]),
-    (429, 33, "Dire Maul", [
+    (429, "Dire Maul", [
         ("East", ["Zevrim Thornhoof", "Hydrospawn", "Lethtendris", "Pusillin", "Alzzin the Wildshaper",
                   "Isalien", "Tsu'zee"]),
         ("West", ["Tendris Warpwood", "Illyanna Ravenoak", "Magister Kalendris", "Immol'thar",
@@ -78,8 +77,8 @@ DUNGEONS = [
         ("North", ["Guard Mol'dar", "Stomper Kreeg", "Guard Fengus", "Guard Slip'kik", "Captain Kromcrush",
                    "Cho'Rush the Observer", "King Gordok"]),
     ]),
-    (289, 2, "Scholomance", None),
-    (329, 39, "Stratholme", [
+    (289, "Scholomance", None),
+    (329, "Stratholme", [
         ("Main Gate", ["Hearthsinger Forresten", "Timmy the Cruel", "Malor the Zealous", "Cannon Master Willey",
                        "Archivist Galford", "Balnazzar", "The Unforgiven", "Crimson Hammersmith", "Ezra Grimm",
                        "Postmaster Malown", "Skul", "Jarien and Sothos"]),
@@ -87,15 +86,15 @@ DUNGEONS = [
                               "Ramstein the Gorger", "Baron Rivendare", "Black Guard Swordsmith", "Stonespine"]),
     ]),
     # Forever's own dungeons
-    (3065, 3273, "The Hall of Thanes", None),
-    (2999, 3272, "Ruins of Lordaeron", None),
-    (2998, 3274, "Excavation Site: Wetlands", None),
-    (2959, 3271, "City of Dalaran", None),
-    (2970, 3270, "The Drowned City", None),
-    (3039, 3275, "Krol'dok Stronghold", None),
-    (2994, 3269, "Alcaz Prison", None),
-    (2974, 3268, "Blackmaw Hold", None),
-    (3001, 3267, "The Shaper's Terrace", None),
+    (3065, "The Hall of Thanes", None),
+    (2999, "Ruins of Lordaeron", None),
+    (2998, "Excavation Site: Wetlands", None),
+    (2959, "City of Dalaran", None),
+    (2970, "The Drowned City", None),
+    (3039, "Krol'dok Stronghold", None),
+    (2994, "Alcaz Prison", None),
+    (2974, "Blackmaw Hold", None),
+    (3001, "The Shaper's Terrace", None),
 ]
 
 # Encounters that are a group of NPCs, or whose NPC has another name.
@@ -684,7 +683,7 @@ def main():
     with open(args.wmo_groups, encoding="utf-8") as f:
         wmo_groups = {int(k): v for k, v in json.load(f).items()}
     pin_npcs = set()
-    for map_id, _, _, _ in DUNGEONS:
+    for map_id, _, _ in DUNGEONS:
         if map_id in VIEW_UIMAPS:
             for r in encounters:
                 if int(r["MapID"]) == map_id and r["DifficultyID"] == "0":
@@ -738,10 +737,7 @@ def main():
         return None
 
     out_dungeons = []
-    tuning = {r["ID"]: r for r in read_csv(os.path.join(args.wago, "ContentTuning.csv"))}
-    lfg_level = {int(r["ID"]): int(tuning[r["ContentTuningID"]]["MinLevelSquish"])
-                 for r in read_csv(os.path.join(args.wago, "LFGDungeons.csv")) if r["ContentTuningID"] in tuning}
-    for map_id, lfg_id, name, wings in DUNGEONS:
+    for map_id, name, wings in DUNGEONS:
         rows = [r for r in encounters if int(r["MapID"]) == map_id and r["DifficultyID"] == "0"]
         rows.sort(key=lambda r: int(r["OrderIndex"]))
         wing_of = {}
@@ -781,7 +777,7 @@ def main():
         for b in bosses:
             b["loot"] = [(i, c) for i, c in b["loot"] if i not in shared]
         drops = sorted(((i, max(holders[i])) for i in shared), key=lambda kv: (-quality.get(kv[0], 0), kv[0]))
-        out_dungeons.append(dict(map=map_id, level=lfg_level.get(lfg_id), name=name, wings=[w for w, _ in wings or []], bosses=bosses,
+        out_dungeons.append(dict(map=map_id, name=name, wings=[w for w, _ in wings or []], bosses=bosses,
                                  drops=drops))
 
     write_lua(args.out, out_dungeons)
@@ -805,7 +801,7 @@ def write_lua(path, dungeons):
         "",
         "local _, ns = ...",
         "",
-        "-- ns.DUNGEONS[i] = { map = instance map ID, name, level (the game's dungeon finder level), wings = { names } | nil, bosses = {",
+        "-- ns.DUNGEONS[i] = { map = instance map ID, name, wings = { names } | nil, bosses = {",
         "--   { name, encounter = DungeonEncounter ID, npc = NPC ID, level, wing = index | nil,",
         "--     pin = { map view, x, y } | nil: where the boss is on the map, 0-1 from its top left,",
         "--     loot = { itemID, chance in percent, itemID, chance, ... } } },",
@@ -813,7 +809,7 @@ def write_lua(path, dungeons):
         "ns.DUNGEONS = {",
     ]
     for d in dungeons:
-        lines.append("    { map = %d, name = %s, level = %d," % (d["map"], lua_str(d["name"]), d["level"]))
+        lines.append("    { map = %d, name = %s," % (d["map"], lua_str(d["name"])))
         if d["wings"]:
             lines.append("      wings = { %s }," % ", ".join(lua_str(w) for w in d["wings"]))
         lines.append("      bosses = {")

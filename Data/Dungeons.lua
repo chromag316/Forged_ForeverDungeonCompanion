@@ -7,13 +7,13 @@
 
 local _, ns = ...
 
--- ns.DUNGEONS[i] = { map = instance map ID, name, level (the game's dungeon finder level), wings = { names } | nil, bosses = {
+-- ns.DUNGEONS[i] = { map = instance map ID, name, wings = { names } | nil, bosses = {
 --   { name, encounter = DungeonEncounter ID, npc = NPC ID, level, wing = index | nil,
 --     pin = { map view, x, y } | nil: where the boss is on the map, 0-1 from its top left,
 --     loot = { itemID, chance in percent, itemID, chance, ... } } },
 --   drops = { itemIDs } | nil: low-chance items many of its bosses drop }
 ns.DUNGEONS = {
-    { map = 389, name = "Ragefire Chasm", level = 13,
+    { map = 389, name = "Ragefire Chasm",
       bosses = {
         { name = "Oggleflint", encounter = 2732, npc = 11517, level = 16, pin = { 1, 0.5605, 0.3800 }, loot = { 272996, 33.3, 272998, 33.3, 272999, 33.3, 1210, 1.9 } },
         { name = "Taragaman the Hungerer", encounter = 2733, npc = 11520, level = 16, pin = { 1, 0.4098, 0.5773 }, loot = { 14145, 33.3, 14148, 33.3, 14149, 33.3 } },
@@ -22,7 +22,7 @@ ns.DUNGEONS = {
       },
       drops = { 251340, 251341, 251342, 251343, 251344, 252771, 252772, 252773, 252774, 252775, 252776, 253902, 253904, 253906, 253908, 253910, 253912, 818, 1206 },
     },
-    { map = 36, name = "The Deadmines", level = 16,
+    { map = 36, name = "The Deadmines",
       bosses = {
         { name = "Rhahk'Zor", encounter = 2741, npc = 644, level = 19, pin = { 1, 0.3859, 0.6088 }, loot = { 5187, 95, 273289, 33.2, 872, 5 } },
         { name = "Sneed", encounter = 2742, npc = 643, level = 20, loot = { 5195, 65, 1937, 48, 5194, 35, 273293, 32.9, 285292, 30, 2169, 22, 273092, 6.8 } },
@@ -35,7 +35,7 @@ ns.DUNGEONS = {
       },
       drops = { 251340, 251341, 251342, 251343, 251344, 251345, 251346, 251349, 252771, 252772, 252773, 252774, 252775, 252776, 252795, 252797, 253902, 253904, 253906, 253908, 253910, 253912, 253940 },
     },
-    { map = 43, name = "Wailing Caverns", level = 17,
+    { map = 43, name = "Wailing Caverns",
       bosses = {
         { name = "Lady Anacondra", encounter = 585, npc = 3671, level = 20, pin = { 1, 0.2812, 0.3185 }, loot = { 273088, 30.3, 5404, 23.2, 10412, 23.2, 14159, 22.5, 6446, 23.2 } },
         { name = "Lord Cobrahn", encounter = 586, npc = 3669, level = 20, pin = { 1, 0.1561, 0.5851 }, loot = { 6460, 33.3, 6465, 33.3, 10410, 33.3 } },
@@ -48,7 +48,7 @@ ns.DUNGEONS = {
       },
       drops = { 251340, 251341, 251342, 251343, 251344, 251345, 251346, 251347, 251348, 251349, 252771, 252772, 252773, 252774, 252775, 252776, 252792, 252793, 252794, 252795, 252796, 252797, 253902, 253904, 253906, 253908, 253910, 253912, 253938, 253940, 253942, 253944, 253946, 253948, 15506 },
     },
-    { map = 33, name = "Shadowfang Keep", level = 18,
+    { map = 33, name = "Shadowfang Keep",
       bosses = {
         { name = "Rethilgore", encounter = 2748, npc = 3914, level = 20, pin = { 1, 0.6659, 0.7166 }, loot = { 5254, 100, 273456, 50, 273457, 50 } },
         { name = "Razorclaw the Butcher", encounter = 2749, npc = 3886, level = 22, loot = { 1292, 33.3, 6226, 33.3, 6633, 33.3, 3193, 33.3 } },
@@ -61,7 +61,7 @@ ns.DUNGEONS = {
       },
       drops = { 251340, 251343, 251344, 251345, 251346, 251347, 251348, 251349, 252771, 252772, 252773, 252774, 252792, 252793, 252794, 252795, 252796, 252797, 253906, 253908, 253938, 253940, 253942, 253944, 253946, 253948, 9773 },
     },
-    { map = 48, name = "Blackfathom Deeps", level = 22,
+    { map = 48, name = "Blackfathom Deeps",
       bosses = {
         { name = "Ghamoo-ra", encounter = 2916, npc = 4887, level = 25, pin = { 1, 0.3292, 0.6018 }, loot = { 273839, 34, 6907, 33, 6908, 33 } },
         { name = "Lady Sarevess", encounter = 2915, npc = 4831, level = 25, pin = { 1, 0.1057, 0.3696 }, loot = { 888, 33.3, 3078, 33.3, 11121, 33.3 } },
@@ -70,7 +70,7 @@ ns.DUNGEONS = {
       },
       drops = { 251345, 251346, 251348, 251350, 251351, 251352, 252792, 252793, 252795, 252796, 252797, 252817, 252818, 252819, 253938, 253940, 253942, 253946, 253948, 253976, 253978, 1206, 1705, 273141 },
     },
-    { map = 34, name = "The Stockade", level = 23,
+    { map = 34, name = "The Stockade",
       bosses = {
         { name = "Targorr the Dread", encounter = 2756, npc = 1696, level = 24, pin = { 1, 0.4987, 0.2422 }, loot = { 273804, 33.3, 273805, 33.3, 273806, 33.3 } },
         { name = "Kam Deepfury", encounter = 2757, npc = 1666, level = 27, pin = { 1, 0.6920, 0.3094 }, loot = { 273807, 50, 273808, 50, 2280, 36.6 } },
@@ -80,7 +80,7 @@ ns.DUNGEONS = {
       },
       drops = { 251345, 251347, 251349, 251350, 251351, 251352, 251353, 251354, 252793, 252795, 252796, 252814, 252815, 252816, 252817, 252818, 253946, 253948, 253976, 253978, 253980, 253982, 253984, 253986, 4633 },
     },
-    { map = 90, name = "Gnomeregan", level = 25,
+    { map = 90, name = "Gnomeregan",
       bosses = {
         { name = "Viscous Fallout", encounter = 2769, npc = 7079, level = 30, pin = { 2, 0.8437, 0.4469 }, loot = { 9452, 33.3, 9453, 33.3, 9454, 33.3, 252817, 2.3, 252818, 2.3, 253980, 2.3 } },
         { name = "Electrocutioner 6000", encounter = 2770, npc = 6235, level = 32, pin = { 2, 0.2456, 0.6844 }, loot = { 9446, 33.3, 9447, 33.3, 9448, 33.3, 253986, 6.2, 253980, 0.6, 251352, 0.6, 4416, 2.1 } },
@@ -89,7 +89,7 @@ ns.DUNGEONS = {
       },
       drops = { 251350, 251351, 251353, 251354, 252814, 252815, 252816, 252819, 253976, 253978, 253982, 253984, 4409, 9327, 9836 },
     },
-    { map = 47, name = "Razorfen Kraul", level = 24,
+    { map = 47, name = "Razorfen Kraul",
       bosses = {
         { name = "Roogug", encounter = 2773, npc = 6168, level = 28, pin = { 1, 0.6482, 0.4209 }, loot = { 274155, 3.3, 274152, 3, 274149, 2.7 } },
         { name = "Aggem Thorncurse", encounter = 2774, npc = 4424, level = 30, pin = { 1, 0.8084, 0.5445 }, loot = { 6681, 100, 274158, 50, 274159, 50, 251350, 0.7 } },
@@ -100,7 +100,7 @@ ns.DUNGEONS = {
       },
       drops = { 251351, 251352, 251353, 251354, 252814, 252815, 252816, 252817, 252818, 252819, 253976, 253978, 253980, 253982, 253984, 253986, 1705, 4633, 5007, 6610 },
     },
-    { map = 189, name = "Scarlet Monastery", level = 30,
+    { map = 189, name = "Scarlet Monastery",
       wings = { "Graveyard", "Library", "Armory", "Cathedral" },
       bosses = {
         { name = "Interrogator Vishas", encounter = 444, npc = 3983, level = 32, wing = 1, pin = { 1, 0.7154, 0.5894 }, loot = { 7682, 50, 7683, 50, 274290, 50 } },
@@ -113,7 +113,7 @@ ns.DUNGEONS = {
       },
       drops = { 251350, 251351, 251352, 251353, 251354, 251398, 251399, 251400, 251401, 251402, 252814, 252815, 252816, 252817, 252818, 252819, 252843, 252844, 252845, 252846, 252847, 252896, 252897, 252898, 252899, 253976, 253978, 253980, 253982, 253984, 253986, 254038, 254040, 254044, 254048, 274291 },
     },
-    { map = 129, name = "Razorfen Downs", level = 34,
+    { map = 129, name = "Razorfen Downs",
       bosses = {
         { name = "Tuten'kash", encounter = 2780, npc = 7355, level = 40, loot = { 10775, 33.3, 10776, 33.3, 10777, 33.3 } },
         { name = "Plaguemaw the Rotting", encounter = 2781, npc = 7356, level = 40, loot = { 10760, 50, 10766, 50, 274380, 34, 254040, 20 } },
@@ -124,7 +124,7 @@ ns.DUNGEONS = {
       },
       drops = { 251398, 251399, 251400, 251401, 251402, 252843, 252844, 252845, 252846, 252847, 252896, 252897, 252898, 252899, 254038, 254042, 254044, 254046, 254048 },
     },
-    { map = 70, name = "Uldaman", level = 35,
+    { map = 70, name = "Uldaman",
       bosses = {
         { name = "Revelosh", encounter = 547, npc = 6910, level = 40, pin = { 1, 0.5415, 0.7216 }, loot = { 9387, 25, 9388, 25, 9389, 25, 9390, 25 } },
         { name = "The Lost Dwarves", encounter = 548, npc = 6906, level = 41, pin = { 1, 0.5907, 0.9354 }, loot = { 9394, 50, 9398, 50, 9400, 50, 9401, 50, 9403, 50, 9404, 50, 9399, 100 } },
@@ -137,7 +137,7 @@ ns.DUNGEONS = {
       },
       drops = { 251398, 251399, 251400, 251401, 251402, 251403, 252844, 252845, 252847, 252867, 252896, 252897, 252898, 252899, 254038, 254040, 254042, 254044, 254046, 254048, 254100, 254102 },
     },
-    { map = 209, name = "Zul'Farrak", level = 42,
+    { map = 209, name = "Zul'Farrak",
       bosses = {
         { name = "Hydromancer Velratha", encounter = 593, npc = 7795, level = 46, loot = {  } },
         { name = "Gahz'rilla", encounter = 594, npc = 7273, level = 46, loot = { 9467, 50, 9469, 50, 274657, 28.8, 252868, 0.5 } },
@@ -150,7 +150,7 @@ ns.DUNGEONS = {
       },
       drops = { 251403, 251404, 251406, 252843, 252867, 252869, 252871, 252918, 252919, 252921, 254098, 254100, 254102, 254104, 254106, 7540, 8623, 9243, 9960, 10090 },
     },
-    { map = 349, name = "Maraudon", level = 42,
+    { map = 349, name = "Maraudon",
       bosses = {
         { name = "Noxxion", encounter = 422, npc = 13282, level = 48, pin = { 1, 0.3475, 0.1071 }, loot = { 17744, 33.3, 17745, 33.3, 17746, 33.3, 251405, 0.7 } },
         { name = "Razorlash", encounter = 423, npc = 12258, level = 48, pin = { 1, 0.1617, 0.3402 }, loot = { 17748, 25, 17749, 25, 17750, 25, 17751, 25, 251405, 0.6 } },
@@ -163,7 +163,7 @@ ns.DUNGEONS = {
       },
       drops = { 17780, 251403, 251404, 251406, 251407, 252867, 252868, 252869, 252870, 252871, 252919, 252920, 252921, 254096, 254098, 254100, 254102, 254104, 262890, 10061, 10072, 14446, 14662, 248711 },
     },
-    { map = 109, name = "Sunken Temple", level = 45,
+    { map = 109, name = "Sunken Temple",
       bosses = {
         { name = "Atal'alarion", encounter = 3582, npc = 8580, level = 50, pin = { 1, 0.5001, 0.4561 }, loot = { 10798, 33.3, 10799, 33.3, 10800, 33.3 } },
         { name = "Avatar of Hakkar", encounter = 3583, npc = 8443, level = 50, loot = { 12462, 2, 10838, 16.7, 10842, 16.7, 10843, 16.7, 10844, 16.7, 10845, 16.7, 10846, 16.7 } },
@@ -176,7 +176,7 @@ ns.DUNGEONS = {
       },
       drops = { 10847, 10148 },
     },
-    { map = 230, name = "Blackrock Depths", level = 48,
+    { map = 230, name = "Blackrock Depths",
       bosses = {
         { name = "High Interrogator Gerstahn", encounter = 227, npc = 9018, level = 52, pin = { 1, 0.4752, 0.9340 }, loot = { 11624, 25, 11625, 25, 11626, 25, 22240, 25 } },
         { name = "Lord Roccor", encounter = 228, npc = 9025, level = 51, pin = { 1, 0.5613, 0.6089 }, loot = { 11631, 25, 11632, 25, 22234, 25, 22397, 25, 11813, 15, 11630, 16 } },
@@ -203,7 +203,7 @@ ns.DUNGEONS = {
       },
       drops = { 11684, 22205, 22254, 22256, 774, 1206, 1529, 1705, 5758, 7909, 10098, 10099, 273122 },
     },
-    { map = 229, name = "Blackrock Spire", level = 53,
+    { map = 229, name = "Blackrock Spire",
       wings = { "Lower", "Upper" },
       bosses = {
         { name = "Highlord Omokk", encounter = 267, npc = 9196, level = 59, wing = 1, pin = { 2, 0.3499, 0.5532 }, loot = { 13166, 16.7, 13167, 16.7, 13168, 16.7, 13169, 16.7, 13170, 16.7, 16670, 16.7, 12336, 25 } },
@@ -224,7 +224,7 @@ ns.DUNGEONS = {
       },
       drops = { 12590, 12592, 16673, 16680, 16683, 16696, 16703, 16713, 16716, 16735, 10138, 10382 },
     },
-    { map = 429, name = "Dire Maul", level = 54,
+    { map = 429, name = "Dire Maul",
       wings = { "East", "West", "North" },
       bosses = {
         { name = "Zevrim Thornhoof", encounter = 343, npc = 11490, level = 57, wing = 1, pin = { 2, 0.5749, 0.7461 }, loot = { 18306, 20, 18308, 20, 18313, 20, 18319, 20, 18323, 20 } },
@@ -250,7 +250,7 @@ ns.DUNGEONS = {
       },
       drops = { 18332, 18333, 18334 },
     },
-    { map = 289, name = "Scholomance", level = 57,
+    { map = 289, name = "Scholomance",
       bosses = {
         { name = "Kirtonos", encounter = 2805, npc = 10506, level = 60, loot = { 13955, 11.1, 13956, 11.1, 13957, 11.1, 13960, 11.1, 13967, 11.1, 13969, 11.1, 13983, 11.1, 14024, 11.1, 16734, 11.1 } },
         { name = "Jandice Barov", encounter = 2804, npc = 10503, level = 61, loot = { 14541, 14.3, 14545, 14.3, 14548, 14.3, 16701, 14.3, 18689, 14.3, 18690, 14.3, 22394, 14.3 } },
@@ -269,7 +269,7 @@ ns.DUNGEONS = {
       },
       drops = { 13937, 14611, 14612, 14614, 14615, 14616, 14620, 14621, 14622, 14623, 14624, 14626, 14629, 14631, 14632, 14633, 14636, 14637, 14638, 14640, 14641, 18680, 18681, 18682, 18683, 18684, 23200, 23201, 10258 },
     },
-    { map = 329, name = "Stratholme", level = 55,
+    { map = 329, name = "Stratholme",
       wings = { "Main Gate", "Service Entrance" },
       bosses = {
         { name = "Hearthsinger Forresten", encounter = 473, npc = 10558, level = 57, wing = 1, pin = { 1, 0.8473, 0.4542 }, loot = { 13378, 20, 13379, 20, 13383, 20, 13384, 20, 16682, 20 } },
@@ -295,7 +295,7 @@ ns.DUNGEONS = {
       },
       drops = { 13353, 13505, 284587, 5759, 7910 },
     },
-    { map = 3065, name = "The Hall of Thanes", level = 13,
+    { map = 3065, name = "The Hall of Thanes",
       bosses = {
         { name = "Faldrim Anvilmar", encounter = 3493, npc = 261306, loot = { 271096, 34.3, 271097, 33.4, 270227, 31.7 } },
         { name = "Infurnus", encounter = 3495, npc = 261316, loot = { 270230, 37.2, 271095, 32.7, 270231, 30.1 } },
@@ -303,7 +303,7 @@ ns.DUNGEONS = {
         { name = "Durgen Dirgehammer", encounter = 3496, npc = 261319, loot = { 270256, 27, 270261, 24.5, 270260, 21.6 } },
       },
     },
-    { map = 2999, name = "Ruins of Lordaeron", level = 15,
+    { map = 2999, name = "Ruins of Lordaeron",
       bosses = {
         { name = "Witherfang", encounter = 3353, npc = 250483, loot = { 271203, 32.3, 271202, 30.7, 271201, 25 } },
         { name = "The Abandoned", encounter = 3357, npc = 250631, loot = { 271207, 36.5, 271208, 32.6, 271216, 30.9 } },
@@ -314,7 +314,7 @@ ns.DUNGEONS = {
         { name = "Rath'mael", encounter = 3354, npc = 250657, loot = { 271213, 40.1, 271214, 30.1, 271215, 29.6, 273085, 7.3, 273103, 6.5 } },
       },
     },
-    { map = 2998, name = "Excavation Site: Wetlands", level = 26,
+    { map = 2998, name = "Excavation Site: Wetlands",
       bosses = {
         { name = "Saltspine", encounter = 3480, npc = 260322, loot = { 273022, 37.8, 273024, 31.7, 273023, 30.5 } },
         { name = "Shadetooth", encounter = 3481, npc = 260325, loot = { 273027, 33.6, 273026, 32.4, 273025, 27.1, 273106, 6.9 } },
@@ -322,7 +322,7 @@ ns.DUNGEONS = {
         { name = "Relic Guardian", encounter = 3482, npc = 260326, loot = { 273028, 33.6, 273029, 33.5, 273030, 27.9, 273097, 7.7 } },
       },
     },
-    { map = 2959, name = "City of Dalaran", level = 28,
+    { map = 2959, name = "City of Dalaran",
       bosses = {
         { name = "Arcane Anomaly", encounter = 3298, npc = 245999, loot = { 273034, 37.2, 273031, 32.1, 273035, 30.8 } },
         { name = "Fel Ancient", encounter = 3299, npc = 246003, loot = { 273038, 34.6, 273039, 33.3, 273037, 32.1 } },
@@ -335,7 +335,7 @@ ns.DUNGEONS = {
         { name = "Shade of the Archmage", encounter = 3303, npc = 246020, loot = { 273052, 33.4, 273049, 33.3, 273051, 33.3, 273103, 7.7 } },
       },
     },
-    { map = 2970, name = "The Drowned City", level = 35,
+    { map = 2970, name = "The Drowned City",
       bosses = {
         { name = "Zul'Alai", encounter = 3474, npc = 258905, loot = { 274600, 33.4, 274598, 33.3, 274599, 33.3 } },
         { name = "Var'Taka", encounter = 3475, npc = 258924, loot = { 274613, 34.5, 274601, 33.4, 274602, 32 } },
@@ -346,7 +346,7 @@ ns.DUNGEONS = {
       },
       drops = { 271718 },
     },
-    { map = 3039, name = "Krol'dok Stronghold", level = 40,
+    { map = 3039, name = "Krol'dok Stronghold",
       bosses = {
         { name = "Slavecrusher Grox", encounter = 3450, npc = 258966, loot = { 274997, 33.4, 274995, 33.3, 274996, 33.3, 273101, 4.5 } },
         { name = "Twilight Commander Zarmok", encounter = 3452, npc = 258972, loot = { 275000, 34.9, 274998, 32.9, 274999, 32.2 } },
@@ -355,7 +355,7 @@ ns.DUNGEONS = {
         { name = "Overseer Mugg", encounter = 3451, npc = 258968, loot = { 275007, 27.1, 275010, 26.4, 275008, 23.8, 275009, 22.8 } },
       },
     },
-    { map = 2994, name = "Alcaz Prison", level = 48,
+    { map = 2994, name = "Alcaz Prison",
       bosses = {
         { name = "Overseer Wrex", encounter = 3403, npc = 255391, loot = { 276734, 33.4, 276732, 33.3, 276733, 33.3 } },
         { name = "Tidemistress Ca'zass", encounter = 3410, npc = 255997, loot = { 276737, 33.4, 276735, 33.3, 276736, 33.3 } },
@@ -364,7 +364,7 @@ ns.DUNGEONS = {
         { name = "Blazeroar", encounter = 3409, npc = 255702, loot = { 276746, 33.4, 276744, 33.3, 276745, 33.3 } },
       },
     },
-    { map = 2974, name = "Blackmaw Hold", level = 55,
+    { map = 2974, name = "Blackmaw Hold",
       bosses = {
         { name = "Withermaw", encounter = 3315, npc = 247195, loot = { 280064, 33.4, 280062, 33.3, 280063, 33.3 } },
         { name = "Impaan the Imprisoner", encounter = 3316, npc = 247206, loot = { 280058, 33.4, 280056, 33.3, 280057, 33.3 } },
@@ -375,7 +375,7 @@ ns.DUNGEONS = {
         { name = "Unbound Spirit", encounter = 3336, npc = 247231, loot = { 280073, 33.4, 280071, 33.3, 280072, 33.3 } },
       },
     },
-    { map = 3001, name = "The Shaper's Terrace", level = 60,
+    { map = 3001, name = "The Shaper's Terrace",
       bosses = {
         { name = "Titanosaur", encounter = 3498, npc = 253201, loot = { 280011, 33.4, 280009, 33.3, 280010, 33.3 } },
         { name = "Ravasaur Hunters", encounter = 3499, npc = 253214, loot = {  } },

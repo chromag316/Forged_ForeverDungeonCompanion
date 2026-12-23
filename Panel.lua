@@ -22,6 +22,7 @@ local pins, pinByBoss = {}, {}
 local blizzardTitle
 local questsTab, dungeonsTab
 local showDungeons = false
+local selected -- the clicked item's entry: its bosses' skulls stay lit
 local namesLoading = false -- some of the listed dungeon's item names aren't there yet
 
 local function SelectedDungeon()
@@ -67,8 +68,8 @@ local function PinOnEnter(pin)
     GameTooltip:Show()
 end
 
-local function PinOnLeave(pin)
-    SetPinHighlighted(pin, false)
+local function PinOnLeave()
+    HighlightSources(selected)
     GameTooltip_Hide()
 end
 
@@ -119,6 +120,7 @@ local function RefreshPins(dungeon, view)
     for i = used + 1, #pins do
         pins[i]:Hide()
     end
+    HighlightSources(selected)
 end
 
 -- Title ------------------------------------------------------------------------------
@@ -242,8 +244,7 @@ end
 local function DungeonMenu(dropdown, rootDescription)
     rootDescription:SetScrollMode(400)
     for _, dungeon in ipairs(ns.DUNGEONS) do
-        local text = ("%s |cff999999(%d)|r"):format(dungeon.name, dungeon.level)
-        rootDescription:CreateButton(text, SelectDungeon, dungeon)
+        rootDescription:CreateButton(dungeon.name, SelectDungeon, dungeon)
     end
 end
 
@@ -359,27 +360,41 @@ local function ItemRowOnEnter(row)
 end
 
 local function ItemRowOnLeave()
-    HighlightSources(nil)
+    HighlightSources(selected)
     GameTooltip_Hide()
 end
 
+local function UpdateRowSelected(row)
+    row.Selected:SetShown(selected ~= nil and row.entry.item == selected.item)
+end
+
+-- A click selects the item and goes to its boss's map level; another click on
+-- it deselects it, unless its boss is on another level again.
 local function ItemRowOnClick(row)
     if IsModifiedClick() then
         local _, link = C_Item.GetItemInfo(row.entry.item)
         if link then HandleModifiedItemClick(link) end
         return
     end
-    local other = OtherView(row.entry)
+    PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+    local entry = row.entry
+    local other = OtherView(entry)
     if other then
-        PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+        selected = entry
         ns.db.views[SelectedDungeon().map] = other
         RefreshMap()
-        ItemRowOnEnter(row) -- lights up the skull now on the map
+    elseif selected and selected.item == entry.item then
+        selected = nil
+    else
+        selected = entry
     end
+    scrollBox:ForEachFrame(UpdateRowSelected)
+    ItemRowOnEnter(row) -- the tooltip, and the skulls now on the map
 end
 
 local function ItemRowInit(row, entry)
     row.entry = entry
+    UpdateRowSelected(row)
     row.Icon:SetTexture(C_Item.GetItemIconByID(entry.item))
     row.Source:SetText(ns.SourceText(entry))
     row.Name:SetText(RETRIEVING_ITEM_INFO or "")
@@ -401,6 +416,15 @@ end
 local function RefreshList()
     local found
     found, namesLoading = ns.FilteredLoot(SelectedDungeon(), searchBox:GetText())
+    -- An item no longer listed (search or filter) doesn't stay selected.
+    if selected then
+        local item = selected.item
+        selected = nil
+        for _, entry in ipairs(found) do
+            if entry.item == item then selected = entry end
+        end
+        HighlightSources(selected)
+    end
     scrollBox:SetDataProvider(CreateDataProvider(found), ScrollBoxConstants.RetainScrollPosition)
     emptyText:SetShown(#found == 0)
     filterButton:ValidateResetState()
@@ -422,6 +446,7 @@ end
 local function SetDungeon(dungeon)
     if ns.db.dungeon == dungeon.map then return end
     ns.db.dungeon = dungeon.map
+    selected = nil
     ns.ClearFilter()
     searchBox:SetText("")
     scrollBox:ScrollToBegin()
@@ -533,6 +558,7 @@ local function ShowDungeons(show)
         if current then SetDungeon(current) end
         Refresh()
     else
+        selected = nil
         RefreshMap()
     end
 end
