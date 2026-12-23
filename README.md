@@ -5,6 +5,8 @@ and the dungeon's map. It keeps to the basics and lives in the game's own world 
 **Dungeons** tab on the edge of the quest log, next to a **Quests** tab that takes you back. It
 has no window, minimap button or slash command of its own.
 
+![The Dungeons tab in Blackfathom Deeps: the map with boss skulls, the loot list, and the skull of the boss that drops the hovered item lit up](Screenshots/screenshot-1.jpg)
+
 ## Usage
 
 - Open the world map (**M**) with the quest log shown, and click the **Dungeons** tab.
@@ -18,6 +20,11 @@ has no window, minimap button or slash command of its own.
   the auction house's (weapons by type, armor by material and slot, recipes by profession), and
   the wing in Scarlet Monastery, Blackrock Spire, Dire Maul and Stratholme. The red X clears it.
   Picking another dungeon starts both over.
+
+  ![Searching the loot list for naga](Screenshots/screenshot-2.jpg)
+
+  ![The filter menu with bows picked](Screenshots/screenshot-3.jpg)
+
 - Hover an item for its tooltip, with every boss that drops it if there are several, and to light
   up their skulls on the map. Click an item to select it, so the skulls stay lit; click it again to
   let go. If the boss is on another level of the map, the click also takes you there. Shift-click links the item in chat, ctrl-click tries it on.
