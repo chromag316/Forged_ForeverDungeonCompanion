@@ -2,7 +2,7 @@
 ## Title: |cfff07d30Forged|r Forever Dungeon Companion
 ## Notes: Dungeon bosses, their loot and the dungeon's map, on a Dungeons tab in the world map.
 ## Author: Chromag
-## Version: 1.0.1
+## Version: 1.0.2
 ## IconTexture: Interface\Icons\Achievement_Dungeon_ClassicDungeonMaster
 ## SavedVariables: ForgedForeverDungeonCompanionDB
 
