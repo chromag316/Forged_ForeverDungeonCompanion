@@ -9,12 +9,12 @@ local _, ns = ...
 -- width, with the map in the top 683 rows.
 ns.MAPS = {
     [389] = { { "Ragefire1" } },                                       -- Ragefire Chasm
-    [36] = { { "TheDeadmines1" }, { "TheDeadmines2" } },               -- The Deadmines
+    [36] = { { "TheDeadmines1" }, { "TheDeadmines2" } },               -- Deadmines
     [43] = { { "WailingCaverns1" } },                                  -- Wailing Caverns
     -- Shadowfang Keep: Blizzard's levels 1, 2, 7, 4 and 6; no boss is on 3 and 5
     [33] = { { "ShadowfangKeep1" }, { "ShadowfangKeep2" }, { "ShadowfangKeep7" }, { "ShadowfangKeep4" }, { "ShadowfangKeep6" } },
     [48] = { { "BlackFathomDeeps1" }, { "BlackFathomDeeps2" }, { "BlackFathomDeeps3" } }, -- Blackfathom Deeps
-    [34] = { { "TheStockade1" } },                                     -- The Stockade
+    [34] = { { "TheStockade1" } },                                     -- Stockade
     [90] = { { "Gnomeregan1" }, { "Gnomeregan2" }, { "Gnomeregan3" }, { "Gnomeregan4" } }, -- Gnomeregan
     [47] = { { "RazorfenKraul1" } },                                   -- Razorfen Kraul
     [189] = {                                                          -- Scarlet Monastery
@@ -45,11 +45,11 @@ ns.MAPS = {
     },
     [329] = { { "Stratholme1", "Main Gate" }, { "Stratholme2", "Service Entrance" } }, -- Stratholme
     -- Forever's own dungeons
-    [3065] = { { "HallOfThanesMap" } },                                -- The Hall of Thanes
+    [3065] = { { "HallOfThanesMap" } },                                -- Hall of Thanes
     [2999] = { { "RuinsOfLordaeronMap" } },                            -- Ruins of Lordaeron
     [2998] = { { "ExcavationSiteMap" } },                              -- Excavation Site: Wetlands
     [2959] = { { "DalaranUnderbellyMap", "The Underbelly" }, { "DalaranCityMap", "City of Dalaran" } },
-    [2970] = { { "DrownedCityMap", "The Drowned City" }, { "DrownedCityAtalByzalMap", "Atal'Byzal" } },
+    [2970] = { { "DrownedCityMap", "Drowned City" }, { "DrownedCityAtalByzalMap", "Atal'Byzal" } },
     [3039] = { { "KroldokMap" } },                                     -- Krol'dok Stronghold
     [2994] = { { "AlcazPrisonMap" }, { "AlcazPrisonMap2" } },          -- Alcaz Prison
     [2974] = {                                                         -- Blackmaw Hold
@@ -60,5 +60,5 @@ ns.MAPS = {
         { "BlackmawHoldBurrowMap", "Depths of the Burrow" },
         { "BlackmawHoldForbiddenMagicMap", "Depths of Forbidden Magic" },
     },
-    [3001] = { { "ShapersTerraceMap" } },                              -- The Shaper's Terrace
+    [3001] = { { "ShapersTerraceMap" } },                              -- Shaper's Terrace
 }

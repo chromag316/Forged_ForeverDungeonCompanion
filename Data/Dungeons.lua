@@ -22,7 +22,7 @@ ns.DUNGEONS = {
       },
       drops = { 251340, 251341, 251342, 251343, 251344, 252771, 252772, 252773, 252774, 252775, 252776, 253902, 253904, 253906, 253908, 253910, 253912, 818, 1206 },
     },
-    { map = 36, name = "The Deadmines",
+    { map = 36, name = "Deadmines",
       bosses = {
         { name = "Rhahk'Zor", encounter = 2741, npc = 644, level = 19, pin = { 1, 0.3859, 0.6088 }, loot = { 5187, 95, 273289, 33.2, 872, 5 } },
         { name = "Sneed", encounter = 2742, npc = 643, level = 20, pin = { 1, 0.5030, 0.8653 }, loot = { 5195, 65, 1937, 48, 5194, 35, 273293, 32.9, 285292, 30, 2169, 22, 273092, 6.8 } },
@@ -75,7 +75,7 @@ ns.DUNGEONS = {
       },
       drops = { 251345, 251346, 251348, 251350, 251351, 251352, 251353, 251354, 252792, 252793, 252795, 252796, 252797, 252814, 252815, 252816, 252817, 252818, 252819, 253938, 253940, 253942, 253946, 253948, 253976, 253978, 253980, 253982, 253984, 253986, 1206, 1705, 273141 },
     },
-    { map = 34, name = "The Stockade",
+    { map = 34, name = "Stockade",
       bosses = {
         { name = "Targorr the Dread", encounter = 2756, npc = 1696, level = 24, pin = { 1, 0.4987, 0.2422 }, loot = { 273804, 33.3, 273805, 33.3, 273806, 33.3 } },
         { name = "Kam Deepfury", encounter = 2757, npc = 1666, level = 27, pin = { 1, 0.6920, 0.3094 }, loot = { 273807, 50, 273808, 50, 2280, 36.6 } },
@@ -321,7 +321,7 @@ ns.DUNGEONS = {
       },
       drops = { 13353, 13505, 284587, 5759, 7910 },
     },
-    { map = 3065, name = "The Hall of Thanes",
+    { map = 3065, name = "Hall of Thanes",
       bosses = {
         { name = "Faldrim Anvilmar", encounter = 3493, npc = 261306, loot = { 271096, 34.3, 271097, 33.4, 270227, 31.7 } },
         { name = "Infurnus", encounter = 3495, npc = 261316, loot = { 270230, 37.2, 271095, 32.7, 270231, 30.1 } },
@@ -361,7 +361,7 @@ ns.DUNGEONS = {
         { name = "Shade of the Archmage", encounter = 3303, npc = 246020, loot = { 273052, 33.4, 273049, 33.3, 273051, 33.3, 273103, 7.7 } },
       },
     },
-    { map = 2970, name = "The Drowned City",
+    { map = 2970, name = "Drowned City",
       bosses = {
         { name = "Zul'Alai", encounter = 3474, npc = 258905, loot = { 274600, 33.4, 274598, 33.3, 274599, 33.3 } },
         { name = "Var'Taka", encounter = 3475, npc = 258924, loot = { 274613, 34.5, 274601, 33.4, 274602, 32 } },
@@ -401,7 +401,7 @@ ns.DUNGEONS = {
         { name = "Unbound Spirit", encounter = 3336, npc = 247231, loot = { 280073, 33.4, 280071, 33.3, 280072, 33.3 } },
       },
     },
-    { map = 3001, name = "The Shaper's Terrace",
+    { map = 3001, name = "Shaper's Terrace",
       bosses = {
         { name = "Titanosaur", encounter = 3498, npc = 253201, loot = { 280011, 33.4, 280009, 33.3, 280010, 33.3 } },
         { name = "Ravasaur Hunters", encounter = 3499, npc = 253214, loot = {  } },

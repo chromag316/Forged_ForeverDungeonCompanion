@@ -40,11 +40,11 @@ has no window, minimap button or slash command of its own.
 
 ## Dungeons
 
-Ragefire Chasm, The Deadmines, Wailing Caverns, Shadowfang Keep, Blackfathom Deeps, The Stockade,
+Ragefire Chasm, Deadmines, Wailing Caverns, Shadowfang Keep, Blackfathom Deeps, Stockade,
 Gnomeregan, Razorfen Kraul, Scarlet Monastery, Razorfen Downs, Uldaman, Zul'Farrak, Maraudon,
 Sunken Temple, Blackrock Depths, Blackrock Spire, Dire Maul, Scholomance and Stratholme, and
-Forever's The Hall of Thanes, Ruins of Lordaeron, Excavation Site: Wetlands, City of Dalaran,
-The Drowned City, Krol'dok Stronghold, Alcaz Prison, Blackmaw Hold and The Shaper's Terrace.
+Forever's Hall of Thanes, Ruins of Lordaeron, Excavation Site: Wetlands, City of Dalaran,
+Drowned City, Krol'dok Stronghold, Alcaz Prison, Blackmaw Hold and Shaper's Terrace.
 Scholomance has no map yet.
 
 ## Install
@@ -80,9 +80,9 @@ and tooltips come from the game itself, in your client's language.
 The maps of Forever's own dungeons are by **Santiago Reyes**, from his
 [Atlas de Azeroth: Forever](https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever), used
 under the permission he gives addon makers there. They are only resized to fit the game; his
-credit is on each map. Thank you, Santiago! These are The Hall of Thanes, Ruins of Lordaeron,
-Excavation Site: Wetlands, City of Dalaran, The Drowned City, Krol'dok Stronghold, Alcaz Prison,
-Blackmaw Hold and The Shaper's Terrace. The second Alcaz Prison map uses original illustrations
+credit is on each map. Thank you, Santiago! These are Hall of Thanes, Ruins of Lordaeron,
+Excavation Site: Wetlands, City of Dalaran, Drowned City, Krol'dok Stronghold, Alcaz Prison,
+Blackmaw Hold and Shaper's Terrace. The second Alcaz Prison map uses original illustrations
 by Nysha (@nyswhj) and PaliBadguy (@pali.bdguy), as credited on it.
 
 The other maps are Blizzard Entertainment's, from World of Warcraft, included for this free,
@@ -122,22 +122,22 @@ Blizzard's map.
 | Blackrock Spire | Upper | `BlackrockSpire7` | Blizzard | None |
 | City of Dalaran | The Underbelly | `DalaranUnderbellyMap` | Santiago Reyes | Resized |
 | City of Dalaran | City of Dalaran | `DalaranCityMap` | Santiago Reyes | Resized |
-| The Deadmines | Level 1 | `TheDeadmines1` | Blizzard | Printed boss skulls erased |
-| The Deadmines | Level 2 | `TheDeadmines2` | Blizzard | Printed boss skulls erased |
+| Deadmines | Level 1 | `TheDeadmines1` | Blizzard | Printed boss skulls erased |
+| Deadmines | Level 2 | `TheDeadmines2` | Blizzard | Printed boss skulls erased |
 | Dire Maul | East - Level 1 | `DireMaul5` | Blizzard | None |
 | Dire Maul | East - Level 2 | `DireMaul6` | Blizzard | None |
 | Dire Maul | West - Level 1 | `DireMaul2` | Blizzard | None |
 | Dire Maul | West - Level 2 | `DireMaul3` | Blizzard | None |
 | Dire Maul | West - Level 3 | `DireMaul4` | Blizzard | None |
 | Dire Maul | North | `DireMaul1` | Blizzard | None |
-| The Drowned City | The Drowned City | `DrownedCityMap` | Santiago Reyes | Resized |
-| The Drowned City | Atal'Byzal | `DrownedCityAtalByzalMap` | Santiago Reyes | Resized |
+| Drowned City | Drowned City | `DrownedCityMap` | Santiago Reyes | Resized |
+| Drowned City | Atal'Byzal | `DrownedCityAtalByzalMap` | Santiago Reyes | Resized |
 | Excavation Site: Wetlands |  | `ExcavationSiteMap` | Santiago Reyes | Resized |
 | Gnomeregan | Level 1 | `Gnomeregan1` | Blizzard | Printed boss skull erased |
 | Gnomeregan | Level 2 | `Gnomeregan2` | Blizzard | Printed boss skulls erased |
 | Gnomeregan | Level 3 | `Gnomeregan3` | Blizzard | Printed boss skull erased |
 | Gnomeregan | Level 4 | `Gnomeregan4` | Blizzard | Printed boss skull erased |
-| The Hall of Thanes |  | `HallOfThanesMap` | Santiago Reyes | Resized |
+| Hall of Thanes |  | `HallOfThanesMap` | Santiago Reyes | Resized |
 | Krol'dok Stronghold |  | `KroldokMap` | Santiago Reyes | Resized |
 | Maraudon | Level 1 | `Maraudon1` | Blizzard | None |
 | Maraudon | Level 2 | `Maraudon2` | Blizzard | None |
@@ -154,8 +154,8 @@ Blizzard's map.
 | Shadowfang Keep | Level 3 | `ShadowfangKeep7` | Blizzard | Printed boss skull erased |
 | Shadowfang Keep | Level 4 | `ShadowfangKeep4` | Blizzard | None |
 | Shadowfang Keep | Level 5 | `ShadowfangKeep6` | Blizzard | Printed boss skulls erased |
-| The Shaper's Terrace |  | `ShapersTerraceMap` | Santiago Reyes | Resized |
-| The Stockade |  | `TheStockade1` | Blizzard | One printed boss skull erased, two are still there |
+| Shaper's Terrace |  | `ShapersTerraceMap` | Santiago Reyes | Resized |
+| Stockade |  | `TheStockade1` | Blizzard | One printed boss skull erased, two are still there |
 | Stratholme | Main Gate | `Stratholme1` | Blizzard | None |
 | Stratholme | Service Entrance | `Stratholme2` | Blizzard | None |
 | Sunken Temple |  | `TheTempleOfAtalHakkar1` | Blizzard | None |

@@ -43,11 +43,11 @@ from collections import defaultdict
 # addon sorts by name). Wings: the boss list's sections, each with its bosses' encounter names.
 DUNGEONS = [
     (389, "Ragefire Chasm", None),
-    (36, "The Deadmines", None),
+    (36, "Deadmines", None),
     (43, "Wailing Caverns", None),
     (33, "Shadowfang Keep", None),
     (48, "Blackfathom Deeps", None),
-    (34, "The Stockade", None),
+    (34, "Stockade", None),
     (90, "Gnomeregan", None),
     (47, "Razorfen Kraul", None),
     (189, "Scarlet Monastery", [
@@ -86,15 +86,15 @@ DUNGEONS = [
                               "Ramstein the Gorger", "Baron Rivendare", "Black Guard Swordsmith", "Stonespine"]),
     ]),
     # Forever's own dungeons
-    (3065, "The Hall of Thanes", None),
+    (3065, "Hall of Thanes", None),
     (2999, "Ruins of Lordaeron", None),
     (2998, "Excavation Site: Wetlands", None),
     (2959, "City of Dalaran", None),
-    (2970, "The Drowned City", None),
+    (2970, "Drowned City", None),
     (3039, "Krol'dok Stronghold", None),
     (2994, "Alcaz Prison", None),
     (2974, "Blackmaw Hold", None),
-    (3001, "The Shaper's Terrace", None),
+    (3001, "Shaper's Terrace", None),
 ]
 
 # Encounters that are a group of NPCs, or whose NPC has another name.
@@ -109,7 +109,7 @@ ENCOUNTER_NPC_NAMES = {
     "Geilhast": ["Gelihast"],
     "Kirtonos": ["Kirtonos the Herald"],
     "Ras Frostwhisperer": ["Ras Frostwhisper"],
-    "Infurnus": ["Magmatus"],  # The Hall of Thanes' third boss is the NPC Magmatus
+    "Infurnus": ["Magmatus"],  # Hall of Thanes' third boss is the NPC Magmatus
     "Deathless Guardians": ["Deathless Guardian", "Deathless Marrow", "Deathless Watcher", "Deathless Sorcerer"],
     "Ravasaur Hunters": ["Ravasaur Hunter"],
     "Handler Ashka": ["War Handler Ashka"],
