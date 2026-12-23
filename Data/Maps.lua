@@ -11,8 +11,8 @@ ns.MAPS = {
     [389] = { { "Ragefire1" } },                                       -- Ragefire Chasm
     [36] = { { "TheDeadmines1" }, { "TheDeadmines2" } },               -- The Deadmines
     [43] = { { "WailingCaverns1" } },                                  -- Wailing Caverns
-    -- Shadowfang Keep: Forever's four levels use Blizzard's levels 1, 7, 4 and 6
-    [33] = { { "ShadowfangKeep1" }, { "ShadowfangKeep7" }, { "ShadowfangKeep4" }, { "ShadowfangKeep6" } },
+    -- Shadowfang Keep: Blizzard's levels 1, 2, 7, 4 and 6; no boss is on 3 and 5
+    [33] = { { "ShadowfangKeep1" }, { "ShadowfangKeep2" }, { "ShadowfangKeep7" }, { "ShadowfangKeep4" }, { "ShadowfangKeep6" } },
     [48] = { { "BlackFathomDeeps1" }, { "BlackFathomDeeps2" }, { "BlackFathomDeeps3" } }, -- Blackfathom Deeps
     [34] = { { "TheStockade1" } },                                     -- The Stockade
     [90] = { { "Gnomeregan1" }, { "Gnomeregan2" }, { "Gnomeregan3" }, { "Gnomeregan4" } }, -- Gnomeregan

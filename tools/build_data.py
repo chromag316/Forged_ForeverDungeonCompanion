@@ -116,26 +116,90 @@ ENCOUNTER_NPC_NAMES = {
     "Overseer Mugg": ["Overlord Mugg"],
 }
 
+# Rare elites inside the dungeons, which have no encounter: name and, in a
+# dungeon with wings, the wing. (Outside the instance, so not here: Trigore,
+# Boahn, Digmaster Shovelphlange, Marisa du'Paige, Dire Maul's arena.)
+RARES = {
+    33: [("Deathsworn Captain", None)],
+    34: [("Bruegal Ironknuckle", None)],
+    43: [("Deviate Faerie Dragon", None)],
+    47: [("Blind Hunter", None), ("Earthcaller Halmgar", None)],
+    90: [("Dark Iron Ambassador", None)],
+    189: [("Fallen Champion", "Graveyard"), ("Ironspine", "Graveyard"), ("Azshir the Sleepless", "Graveyard")],
+    209: [("Dustwraith", None), ("Sandarr Dunereaver", None), ("Zerillis", None)],
+    229: [("Spirestone Lord Magus", "Lower"), ("Spirestone Battle Lord", "Lower"), ("Spirestone Butcher", "Lower"),
+          ("Ghok Bashguud", "Lower"), ("Crystal Fang", "Lower"), ("Bannok Grimaxe", "Lower"),
+          ("Burning Felguard", "Lower"), ("Jed Runewatcher", "Upper")],
+    230: [("Panzor the Invincible", None)],
+    349: [("Meshlok the Harvester", None)],
+}
+
+# NPCs fought in another boss's encounter, with loot of their own: it goes to
+# that boss.
+ENCOUNTER_PARTNERS = {
+    "High Inquisitor Whitemane": ["Scarlet Commander Mograine"],
+    "Warchief Rend Blackhand": ["Gyth"],
+    "Jammal'an the Prophet": ["Ogom the Wretched"],
+    "Warder Stilgiss": ["Verek"],
+}
+# Encounters whose NPC the names lead astray: Mana Elemental's boss was renamed
+# Arcanic Enigma (EG Link's kills are of that NPC).
+ENCOUNTER_NPC_IDS = {3301: [246016]}
+# Encounters whose loot is in a chest: its gameobject_loot_template entry.
+ENCOUNTER_CHESTS = {"The Seven": 12260}  # Chest of The Seven
+# Boss drops players got (EG Link's loot.json) that ForeverCore's tables lack:
+# listed with chance 0, shown as unknown.
+OBSERVED_LOOT = {
+    "Arcanist Doan": [274293, 274294],       # Spellsever Crossbow, Library Walkers
+    "Plugger Spazzring": [276877],           # Brewmancer Nightcap
+    "Golem Lord Argelmach": [273127],        # Golem Heart
+    "Mother Smolderweb": [249521],           # Formula: Dormant Heart of the Mountain
+    "Doctor Theolen Krastinov": [273118],    # Blueprint: Plague Doctor's Laboratory
+}
+
 # The uiMap each view in Data/Maps.lua shows, in its order (Blizzard's maps are
 # the classic uiMaps' images; None = a painted map, which has no world bounds,
 # so its bosses get no pin). Dungeons left out have only painted maps. Blackrock
 # Spire's seventh level is from before the uiMaps and has none, but shares the
 # other six's bounds.
 VIEW_UIMAPS = {
-    389: [213], 36: [291, 292], 43: [279], 33: [310, 316, 313, 315], 48: [221, 222, 223],
+    389: [213], 36: [291, 292], 43: [279], 33: [310, 311, 316, 313, 315], 48: [221, 222, 223],
     34: [225], 90: [226, 227, 228, 229], 47: [301], 189: [302, 303, 304, 305], 129: [300],
-    70: [230, 231], 349: [280, 281], 109: [220], 230: [242, 243],
+    70: [230, 231], 209: [219], 349: [280, 281], 109: [220], 230: [242, 243],
     229: [253, 252, 251, 250, 254, 255, 255], 429: [239, 240, 236, 237, 238, 235], 329: [317, 318],
 }
 # Bosses whose view the rooms can't tell (Blackrock Spire's seven floors share
 # one box and Forever renumbered its rooms): the view, read off the skulls on
 # Blizzard's maps, or None for no pin.
 PIN_VIEWS = {
+    (48, "Old Serra'kis"): 3,  # his pool is a room of both the second and third maps
     (229, "Highlord Omokk"): 2, (229, "Shadow Hunter Vosh'gajin"): 3, (229, "War Master Voone"): 4,
     (229, "Mother Smolderweb"): 3, (229, "Quartermaster Zigris"): 5, (229, "Halycon"): 5,
     (229, "Overlord Wyrmthalak"): 6, (229, "Pyroguard Emberseer"): 6,
     (229, "Warchief Rend Blackhand"): 7, (229, "The Beast"): 7, (229, "General Drakkisath"): 7,
+    (33, "Odo the Blindwatcher"): 3, (90, "Crowd Pummeler 9-60"): 3, (230, "Fineous Darkvire"): 1, (230, "General Angerforge"): 2,
+    # Rares, by their height and the floor each map draws there.
+    (33, "Deathsworn Captain"): 3, (229, "Spirestone Lord Magus"): 2, (229, "Spirestone Battle Lord"): 2,
+    (229, "Spirestone Butcher"): 2, (229, "Ghok Bashguud"): 5, (229, "Crystal Fang"): 3, (229, "Jed Runewatcher"): 7,
+    # In caves Blizzard's map, drawn after they were closed off, doesn't show.
+    (43, "Lord Pythas"): None, (43, "Skum"): None, (43, "Deviate Faerie Dragon"): None,
 }
+# Bosses without a spawn of their own (summoned, or an event): the view and the
+# spot, in pixels of the 1002 x 668 map, of the skull Blizzard printed for them
+# (Ring of Law and Theldren: the arena; Gahz'rilla: his gong; Gizrul comes to Halycon's
+# lair). Bosses that share a spot are set side by side.
+FIXED_PINS = {
+    (36, "Sneed"): (1, 504, 578), (43, "Mutanus the Devourer"): (1, 344, 92), (90, "Grubbis"): (1, 775, 445),
+    (129, "Tuten'kash"): (1, 592, 227), (109, "Avatar of Hakkar"): (1, 241, 304),
+    (209, "Gahz'rilla"): (1, 328, 290), (209, "Nekrum Gutchewer"): (1, 280, 113),
+    (209, "Shadowpriest Sezz'ziz"): (1, 308, 113), (230, "Ring of Law"): (2, 491, 597), (230, "Theldren"): (2, 519, 597),
+    (229, "Urok Doomhowl"): (1, 454, 369), (229, "Gizrul the Slavener"): (5, 366, 559),
+    (329, "Balnazzar"): (1, 204, 547), (329, "Ramstein the Gorger"): (2, 452, 133),
+}
+# DungeonEncounter difficulties a dungeon run has: 0 = all, 1 = Normal (the
+# others are Season of Discovery's and raids').
+DIFFICULTIES = ("0", "1")
+
 GROUP_MARGIN = 2.0  # yards a spawn may lie outside a room's box and still be in it
 
 # Loot: items under this quality (2 = Uncommon) aren't listed, nor items under
@@ -155,6 +219,7 @@ MAX_REFERENCE_USERS = 12
 LOOT_COLUMNS = ["Entry", "ItemType", "Item", "Chance", "QuestRequired", "LootMode", "GroupId", "MinCount",
                 "MaxCount", "Comment"]
 LOOT_TABLES = ("creature_loot_template", "reference_loot_template")
+CHEST_TABLE = "gameobject_loot_template"
 
 
 # --- SQL -----------------------------------------------------------------------
@@ -254,13 +319,13 @@ class LootDB:
     (Entry, ItemType, Item) in each table."""
 
     def __init__(self):
-        self.tables = {t: {} for t in LOOT_TABLES}
+        self.tables = {t: {} for t in LOOT_TABLES + (CHEST_TABLE,)}
         self.skipped = defaultdict(int)
 
     def apply_file(self, path):
         with open(path, encoding="utf-8", errors="replace") as f:
             text = f.read()
-        if not any(t in text for t in LOOT_TABLES):
+        if not any(t in text for t in self.tables):
             return
         temp = {}  # the file's temporary tables: name -> rows
         for stmt in statements(text):
@@ -275,7 +340,7 @@ class LootDB:
                 cols = [c.strip(" `") for c in m.group(2).split(",")]
                 temp[m.group(1)] += [dict(zip(cols, v)) for v in sql_values(m.group(3)) if len(v) == len(cols)]
                 continue
-            table = next((t for t in LOOT_TABLES if "`%s`" % t in head), None)
+            table = next((t for t in self.tables if "`%s`" % t in head), None)
             if not table:
                 continue
             if verb in ("INSERT", "REPLACE"):
@@ -520,11 +585,11 @@ def group_chances(rows):
     return out
 
 
-def boss_loot(db, entry, ref_users, quality):
-    """{ itemID: chance in percent } of a creature's loot, without quest items,
+def boss_loot(db, entry, ref_users, quality, table="creature_loot_template"):
+    """{ itemID: chance in percent } of a creature's (or, by table, a chest's) loot, without quest items,
     world-drop pools and items under MIN_QUALITY."""
     loot = defaultdict(float)
-    creature = [r for (e, _, _), r in db.tables["creature_loot_template"].items() if e == entry]
+    creature = [r for (e, _, _), r in db.tables[table].items() if e == entry]
 
     def walk(rows, factor, depth):
         for row, chance in group_chances(rows):
@@ -580,11 +645,11 @@ def read_spawns(folder, npc_ids):
     for path in sorted(glob.glob(os.path.join(folder, "*_world_forever_baseline_*.sql"))):
         with open(path, encoding="utf-8", errors="replace") as f:
             text = f.read()
-        for npc in npc_ids:
-            # (guid, id, map, zoneId, areaId, 'spawnDifficulties', phaseUseFlags, PhaseId,
-            #  PhaseGroup, terrainSwapMap, modelid, equipment_id, position_x, position_y, position_z, ...)
-            for m in re.finditer(r"\(\d+,%d,(\d+),-?\d+,-?\d+,'[^']*',(?:-?\d+,){6}(-?[0-9.]+),(-?[0-9.]+),(-?[0-9.]+)," % npc, text):
-                out.setdefault(npc, []).append((int(m.group(1)), float(m.group(2)), float(m.group(3)), float(m.group(4))))
+        # (guid, id, map, zoneId, areaId, 'spawnDifficulties', phaseUseFlags, PhaseId,
+        #  PhaseGroup, terrainSwapMap, modelid, equipment_id, position_x, position_y, position_z, ...)
+        for m in re.finditer(r"\(\d+,(\d+),(\d+),-?\d+,-?\d+,'[^']*',(?:-?\d+,){6}(-?[0-9.]+),(-?[0-9.]+),(-?[0-9.]+),", text):
+            if int(m.group(1)) in npc_ids:
+                out.setdefault(int(m.group(1)), []).append((int(m.group(2)),) + tuple(float(m.group(g)) for g in (3, 4, 5)))
     return out
 
 
@@ -663,10 +728,12 @@ def main():
     has_loot = {e for (e, _, _) in db.tables["creature_loot_template"]}
 
     def find_npcs(map_id, enc_id, name):
-        if enc_id in eg_bosses:
-            return eg_bosses[enc_id]
+        ids = ENCOUNTER_NPC_IDS.get(enc_id) or eg_bosses.get(enc_id) or named_npcs(map_id, ENCOUNTER_NPC_NAMES.get(name, [name]))
+        return ids + [i for i in named_npcs(map_id, ENCOUNTER_PARTNERS.get(name, [])) if i not in ids]
+
+    def named_npcs(map_id, names):
         found = []
-        for n in ENCOUNTER_NPC_NAMES.get(name, [name]):
+        for n in names:
             ids = by_name.get(norm(n), [])
             here = [i for i in ids if i in on_map[map_id]]
             pick = here or [i for i in ids if i in has_loot] or ids
@@ -686,8 +753,9 @@ def main():
     for map_id, _, _ in DUNGEONS:
         if map_id in VIEW_UIMAPS:
             for r in encounters:
-                if int(r["MapID"]) == map_id and r["DifficultyID"] == "0":
+                if int(r["MapID"]) == map_id and r["DifficultyID"] in DIFFICULTIES:
                     pin_npcs.update(find_npcs(map_id, int(r["ID"]), r["Name_lang"]))
+            pin_npcs.update(named_npcs(map_id, [n for n, _ in RARES.get(map_id, [])]))
     spawns = read_spawns(args.forevercore, pin_npcs)
 
     def view_of(map_id, x, y, z):
@@ -720,6 +788,9 @@ def main():
         return best and best[1]
 
     def pin_for(map_id, ids, name):
+        if (map_id, name) in FIXED_PINS:
+            view, x, y = FIXED_PINS[map_id, name]
+            return view, x / 1002, y / 668
         if map_id not in VIEW_UIMAPS or PIN_VIEWS.get((map_id, name), 0) is None:
             return None
         for i in ids:
@@ -738,22 +809,28 @@ def main():
 
     out_dungeons = []
     for map_id, name, wings in DUNGEONS:
-        rows = [r for r in encounters if int(r["MapID"]) == map_id and r["DifficultyID"] == "0"]
+        rows = [r for r in encounters if int(r["MapID"]) == map_id and r["DifficultyID"] in DIFFICULTIES]
         rows.sort(key=lambda r: int(r["OrderIndex"]))
         wing_of = {}
         for wi, (_, names) in enumerate(wings or []):
             for n in names:
                 wing_of[n] = wi
         bosses = []
-        for r in rows:
-            enc_id, enc_name = int(r["ID"]), r["Name_lang"]
+        fights = [(int(r["ID"]), r["Name_lang"]) for r in rows]
+        for rare, wing_name in RARES.get(map_id, []):
+            fights.append((None, rare))
+            if wing_name:
+                wing_of[rare] = [w for w, _ in wings].index(wing_name)
+        for enc_id, enc_name in fights:
             ids = find_npcs(map_id, enc_id, enc_name)
             if not ids:
-                print("  %s: no NPC for %s (%d)" % (name, enc_name, enc_id), file=sys.stderr)
+                print("  %s: no NPC for %s (%s)" % (name, enc_name, enc_id), file=sys.stderr)
             loot = defaultdict(float)
             for i in ids:
                 for item, chance in boss_loot(db, i, ref_users, quality).items():
                     loot[item] = max(loot[item], chance)
+            if enc_name in ENCOUNTER_CHESTS:
+                loot.update(boss_loot(db, ENCOUNTER_CHESTS[enc_name], ref_users, quality, CHEST_TABLE))
             levels = [lv for i in ids for lv in (npcs.get(i, {}).get("level_min"), npcs.get(i, {}).get("level_max")) if lv]
             wing = wing_of.get(enc_name)
             if wings and wing is None:
@@ -776,6 +853,7 @@ def main():
                   or (max(cs) < SHARED_MAX_CHANCE and (len(cs) >= SHARED_BOSSES or i in trash))}
         for b in bosses:
             b["loot"] = [(i, c) for i, c in b["loot"] if i not in shared]
+            b["loot"] += [(i, 0) for i in OBSERVED_LOOT.get(b["name"], []) if i not in holders]
         drops = sorted(((i, max(holders[i])) for i in shared), key=lambda kv: (-quality.get(kv[0], 0), kv[0]))
         out_dungeons.append(dict(map=map_id, name=name, wings=[w for w, _ in wings or []], bosses=bosses,
                                  drops=drops))
@@ -802,9 +880,9 @@ def write_lua(path, dungeons):
         "local _, ns = ...",
         "",
         "-- ns.DUNGEONS[i] = { map = instance map ID, name, wings = { names } | nil, bosses = {",
-        "--   { name, encounter = DungeonEncounter ID, npc = NPC ID, level, wing = index | nil,",
+        "--   { name, encounter = DungeonEncounter ID | rare = true (a rare, which has none), npc = NPC ID, level, wing = index | nil,",
         "--     pin = { map view, x, y } | nil: where the boss is on the map, 0-1 from its top left,",
-        "--     loot = { itemID, chance in percent, itemID, chance, ... } } },",
+        "--     loot = { itemID, chance in percent (0 = unknown), itemID, chance, ... } } },",
         "--   drops = { itemIDs } | nil: low-chance items many of its bosses drop }",
         "ns.DUNGEONS = {",
     ]
@@ -815,7 +893,7 @@ def write_lua(path, dungeons):
         lines.append("      bosses = {")
         for b in d["bosses"]:
             loot = ", ".join("%d, %s" % (item, ("%.1f" % c).rstrip("0").rstrip(".")) for item, c in b["loot"])
-            fields = ["name = %s" % lua_str(b["name"]), "encounter = %d" % b["encounter"]]
+            fields = ["name = %s" % lua_str(b["name"]), "encounter = %d" % b["encounter"] if b["encounter"] else "rare = true"]
             if b["npcs"]:
                 fields.append("npc = %d" % b["npcs"][0])
             if b["level"]:

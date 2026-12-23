@@ -15,7 +15,8 @@ has no window, minimap button or slash command of its own.
   is in alphabetical order. Closing the map takes it back to the normal map; inside a dungeon,
   opening the map (**M**) opens the tab on the dungeon you're in.
 - The list shows everything the dungeon drops, by name. Under each item is the boss that drops it
-  and the drop chance; items the whole dungeon drops say **Dungeon drop**.
+  and the drop chance (or "chance unknown", for drops players have seen but the data has no chance
+  for); items the whole dungeon drops say **Dungeon drop**.
 - Search by item or boss name in the box above the list. **Filter** picks item types, grouped like
   the auction house's (weapons by type, armor by material and slot, recipes by profession), and
   the wing in Scarlet Monastery, Blackrock Spire, Dire Maul and Stratholme. The red X clears it.
@@ -31,9 +32,10 @@ has no window, minimap button or slash command of its own.
 - While the tab is open, the map shows the dungeon's map instead of the world, without the
   map filter. Dungeons with
   several levels or wings get a third breadcrumb button to pick the level.
-- A skull on the map marks each boss; hover it for the boss's name.
-  The maps of Zul'Farrak and Forever's own dungeons have none, nor do bosses that are summoned
-  or roam.
+- A skull on the map marks each boss; hover it for the boss's name. Rares are
+  silver and grey instead of gold and red. A rare can have several spawn points; the skull shows one of them.
+  The maps of Forever's own dungeons have none, nor do a few summoned or roaming bosses, and Lord
+  Pythas, Skum and the Deviate Faerie Dragon in Wailing Caverns, whose caves Blizzard's map doesn't show.
 - **Quests** brings back the quest log and the world map.
 
 ## Dungeons
@@ -61,13 +63,14 @@ folder and enable it on the character select screen.
   (`tools/wmo_groups.py`).
 - [ForeverCore](https://github.com/advocaite/TrinityCore/tree/forever) (GPL-2.0 or later): its
   world baseline's loot tables (VMaNGOS 1.12) and every Forever loot change after it, and the
-  bosses' spawn points for the skulls on the map.
+  bosses' spawn points for the skulls on the map. Summoned bosses' skulls are where Blizzard's maps
+  mark them.
 - [Polestar](https://github.com/fitzforge/polestar) (GPL-3.0): forever-db's NPC names, levels and
   spawn maps, and Polestar_ItemDB's item quality.
 - [EG Link output for WoW Forever](https://github.com/JIVESCORP/eg-link-output-wowf): data from
   Efficient Games (https://efficient.games), licensed under
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The NPCs of the encounters players
-  fought.
+  fought, and a few drops the loot tables lack.
 
 Drop chances are what those tables say, not live counts; treat them as rough. Item names, icons
 and tooltips come from the game itself, in your client's language.
@@ -85,6 +88,83 @@ by Nysha (@nyswhj) and PaliBadguy (@pali.bdguy), as credited on it.
 The other maps are Blizzard Entertainment's, from World of Warcraft, included for this free,
 non-commercial addon under Blizzard's policy for fan and add-on use. World of Warcraft and its
 names, art and data belong to Blizzard Entertainment.
+
+### Map list
+
+Every map in `Media/Maps` (`.blp` files), who made it and what was changed in it. Santiago Reyes's
+maps are never altered, only resized. Blizzard's maps are pieced together from the game's own map
+tiles, which changes nothing in the picture. Edits to them are small: Blizzard prints its own boss
+skulls on its maps, and on some they are erased, because the addon puts its own skulls there. The
+floor under them is filled in to match, so a few pixels of wall next to a skull may differ from
+Blizzard's map.
+
+| Dungeon | Level | File | By | Edits |
+|---|---|---|---|---|
+| Alcaz Prison | Level 1 | `AlcazPrisonMap` | Santiago Reyes | Resized |
+| Alcaz Prison | Level 2 | `AlcazPrisonMap2` | Santiago Reyes, with illustrations by Nysha and PaliBadguy | Resized |
+| Blackfathom Deeps | Level 1 | `BlackFathomDeeps1` | Blizzard | Printed boss skulls erased |
+| Blackfathom Deeps | Level 2 | `BlackFathomDeeps2` | Blizzard | Printed boss skulls erased |
+| Blackfathom Deeps | Level 3 | `BlackFathomDeeps3` | Blizzard | Printed boss skull erased |
+| Blackmaw Hold | Blackmaw Grove | `BlackmawHoldGroveMap` | Santiago Reyes | Resized |
+| Blackmaw Hold | Festering Grotto | `BlackmawHoldFesteringGrottoMap` | Santiago Reyes | Resized |
+| Blackmaw Hold | Depths of the Fallen Grove | `BlackmawHoldFallenGroveMap` | Santiago Reyes | Resized |
+| Blackmaw Hold | Depths of the Elders | `BlackmawHoldEldersMap` | Santiago Reyes | Resized |
+| Blackmaw Hold | Depths of the Burrow | `BlackmawHoldBurrowMap` | Santiago Reyes | Resized |
+| Blackmaw Hold | Depths of Forbidden Magic | `BlackmawHoldForbiddenMagicMap` | Santiago Reyes | Resized |
+| Blackrock Depths | Level 1 | `BlackrockDepths1` | Blizzard | None |
+| Blackrock Depths | Level 2 | `BlackrockDepths2` | Blizzard | Five printed boss skulls erased, three are still there |
+| Blackrock Spire | Lower - Level 1 | `LowerBlackrockSpire1` | Blizzard | None |
+| Blackrock Spire | Lower - Level 2 | `LowerBlackrockSpire2` | Blizzard | Title reads "Blackrock Spire" instead of "Lower Blackrock Spire" |
+| Blackrock Spire | Lower - Level 3 | `LowerBlackrockSpire3` | Blizzard | Title reads "Blackrock Spire" instead of "Lower Blackrock Spire" |
+| Blackrock Spire | Lower - Level 4 | `LowerBlackrockSpire4` | Blizzard | Title reads "Blackrock Spire" instead of "Lower Blackrock Spire" |
+| Blackrock Spire | Lower/Upper - Level 5 | `LowerBlackrockSpire5` | Blizzard | Title reads "Blackrock Spire"; Dragonspire Hall added from Blizzard's Upper Blackrock Spire map |
+| Blackrock Spire | Lower/Upper - Level 6 | `LowerBlackrockSpire6` | Blizzard | Title reads "Blackrock Spire"; Hall of Binding and The Rookery added from Blizzard's Upper Blackrock Spire map |
+| Blackrock Spire | Upper | `BlackrockSpire7` | Blizzard | None |
+| City of Dalaran | The Underbelly | `DalaranUnderbellyMap` | Santiago Reyes | Resized |
+| City of Dalaran | City of Dalaran | `DalaranCityMap` | Santiago Reyes | Resized |
+| The Deadmines | Level 1 | `TheDeadmines1` | Blizzard | Printed boss skulls erased |
+| The Deadmines | Level 2 | `TheDeadmines2` | Blizzard | Printed boss skulls erased |
+| Dire Maul | East - Level 1 | `DireMaul5` | Blizzard | None |
+| Dire Maul | East - Level 2 | `DireMaul6` | Blizzard | None |
+| Dire Maul | West - Level 1 | `DireMaul2` | Blizzard | None |
+| Dire Maul | West - Level 2 | `DireMaul3` | Blizzard | None |
+| Dire Maul | West - Level 3 | `DireMaul4` | Blizzard | None |
+| Dire Maul | North | `DireMaul1` | Blizzard | None |
+| The Drowned City | The Drowned City | `DrownedCityMap` | Santiago Reyes | Resized |
+| The Drowned City | Atal'Byzal | `DrownedCityAtalByzalMap` | Santiago Reyes | Resized |
+| Excavation Site: Wetlands |  | `ExcavationSiteMap` | Santiago Reyes | Resized |
+| Gnomeregan | Level 1 | `Gnomeregan1` | Blizzard | Printed boss skull erased |
+| Gnomeregan | Level 2 | `Gnomeregan2` | Blizzard | Printed boss skulls erased |
+| Gnomeregan | Level 3 | `Gnomeregan3` | Blizzard | Printed boss skull erased |
+| Gnomeregan | Level 4 | `Gnomeregan4` | Blizzard | Printed boss skull erased |
+| The Hall of Thanes |  | `HallOfThanesMap` | Santiago Reyes | Resized |
+| Krol'dok Stronghold |  | `KroldokMap` | Santiago Reyes | Resized |
+| Maraudon | Level 1 | `Maraudon1` | Blizzard | None |
+| Maraudon | Level 2 | `Maraudon2` | Blizzard | None |
+| Ragefire Chasm |  | `Ragefire1` | Blizzard | Printed boss skulls erased |
+| Razorfen Downs |  | `RazorfenDowns1` | Blizzard | None |
+| Razorfen Kraul |  | `RazorfenKraul1` | Blizzard | Printed boss skulls erased |
+| Ruins of Lordaeron |  | `RuinsOfLordaeronMap` | Santiago Reyes | Resized |
+| Scarlet Monastery | Graveyard | `ScarletMonastery1` | Blizzard | Printed boss skulls erased |
+| Scarlet Monastery | Library | `ScarletMonastery2` | Blizzard | None |
+| Scarlet Monastery | Armory | `ScarletMonastery3` | Blizzard | None |
+| Scarlet Monastery | Cathedral | `ScarletMonastery4` | Blizzard | None |
+| Shadowfang Keep | Level 1 | `ShadowfangKeep1` | Blizzard | None |
+| Shadowfang Keep | Level 2 | `ShadowfangKeep2` | Blizzard | Printed boss skull erased |
+| Shadowfang Keep | Level 3 | `ShadowfangKeep7` | Blizzard | Printed boss skull erased |
+| Shadowfang Keep | Level 4 | `ShadowfangKeep4` | Blizzard | None |
+| Shadowfang Keep | Level 5 | `ShadowfangKeep6` | Blizzard | Printed boss skulls erased |
+| The Shaper's Terrace |  | `ShapersTerraceMap` | Santiago Reyes | Resized |
+| The Stockade |  | `TheStockade1` | Blizzard | One printed boss skull erased, two are still there |
+| Stratholme | Main Gate | `Stratholme1` | Blizzard | None |
+| Stratholme | Service Entrance | `Stratholme2` | Blizzard | None |
+| Sunken Temple |  | `TheTempleOfAtalHakkar1` | Blizzard | None |
+| Uldaman | Level 1 | `Uldaman1` | Blizzard | None |
+| Uldaman | Level 2 | `Uldaman2` | Blizzard | None |
+| Wailing Caverns |  | `WailingCaverns1` | Blizzard | One printed boss skull erased, the others are still there |
+| Zul'Farrak |  | `ZulFarrakMap` | Blizzard | Resized, printed boss skulls erased |
+
+Scholomance has no map yet.
 
 ## License
 

@@ -109,8 +109,9 @@ function ns.DungeonLoot(dungeon)
     return loot
 end
 
--- Whole percents, rounded; a chance under 1% still shows as 1%.
+-- Whole percents, rounded; a chance under 1% still shows as 1%. 0 is an unknown chance.
 function ns.ChanceText(chance)
+    if chance == 0 then return "chance unknown" end
     return ("%d%%"):format(math.max(1, math.floor(chance + 0.5)))
 end
 

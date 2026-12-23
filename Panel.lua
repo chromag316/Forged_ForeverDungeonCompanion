@@ -111,6 +111,8 @@ local function RefreshPins(dungeon, view)
                 local pin = pins[used] or CreatePin()
                 pins[used] = pin
                 pin.boss, pin.x, pin.y = boss, boss.pin[2], boss.pin[3]
+                -- A rare's disc is grey with a silver ring: the same disc without its colour.
+                pin.NormalTexture:SetDesaturated(boss.rare == true)
                 SetPinHighlighted(pin, false)
                 pin:Show()
                 pinByBoss[boss] = pin
