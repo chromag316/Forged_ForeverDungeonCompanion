@@ -3,7 +3,7 @@ local addonName, ns = ...
 -- The Dungeons tab of the world map. Forever's world map has the quest log at
 -- its side but hides the side tabs Blizzard's other game modes have, so the
 -- addon adds two of its own on the quest log's edge: Quests and Dungeons.
--- Dungeons lays a panel over the quest log (the dungeon's loot by name, with a
+-- Dungeons lays a panel over the quest log (the dungeon's loot by type, with a
 -- search box and a type filter over it), a breadcrumb of its own (Dungeons > dungeon > map
 -- level, each with a dropdown) over the map's, and the picked dungeon's map, with a skull on each boss,
 -- over the world map. Blizzard's frames are only hooked and covered; only the
@@ -23,6 +23,7 @@ local blizzardTitle
 local questsTab, dungeonsTab
 local showDungeons = false
 local selected -- the clicked item's entry: its bosses' skulls stay lit
+local collapsed = {} -- [item type label] = true while its items are hidden
 local namesLoading = false -- some of the listed dungeon's item names aren't there yet
 
 local function SelectedDungeon()
@@ -367,6 +368,7 @@ local function ItemRowOnLeave()
 end
 
 local function UpdateRowSelected(row)
+    if not row.entry then return end -- a header or gap
     row.Selected:SetShown(selected ~= nil and row.entry.item == selected.item)
 end
 
@@ -415,7 +417,47 @@ local function ItemRowInit(row, entry)
     row:SetScript("OnClick", ItemRowOnClick)
 end
 
-local function RefreshList()
+local RefreshList
+
+local function HeaderRowInit(row, data)
+    local label = data.header
+    row:SetHeaderText(label)
+    row:UpdateCollapsedState(collapsed[label] == true)
+    row:SetTooltipText(nil)
+    row:SetClickHandler(function()
+        collapsed[label] = not collapsed[label] or nil
+        RefreshList()
+    end)
+end
+
+-- The list's rows: the found entries under a header for each main item type.
+-- The gaps are the quest log's (QuestLogQuests_UpdateButtonSpacing in
+-- QuestMapFrame.lua): 8 above the first header, 6 between headers, 2 from a
+-- header to its first row and 4 from a row to the next header.
+local function ListRows(dungeon, found)
+    local rows, previous = {}, nil
+    local function Add(row, gap)
+        rows[#rows + 1] = { gap = gap }
+        rows[#rows + 1] = row
+        previous = row
+    end
+    for _, group in ipairs(ns.DungeonLoot(dungeon).types.children) do
+        local headed = false
+        for _, entry in ipairs(found) do
+            if entry.group == group then
+                if not headed then
+                    headed = true
+                    Add({ header = group.label }, not previous and 8 or previous.header and 6 or 4)
+                end
+                if collapsed[group.label] then break end
+                Add(entry, 2)
+            end
+        end
+    end
+    return rows
+end
+
+function RefreshList()
     local found
     found, namesLoading = ns.FilteredLoot(SelectedDungeon(), searchBox:GetText())
     -- An item no longer listed (search or filter) doesn't stay selected.
@@ -427,13 +469,14 @@ local function RefreshList()
         end
         HighlightSources(selected)
     end
-    scrollBox:SetDataProvider(CreateDataProvider(found), ScrollBoxConstants.RetainScrollPosition)
+    scrollBox:SetDataProvider(CreateDataProvider(ListRows(SelectedDungeon(), found)), ScrollBoxConstants.RetainScrollPosition)
     emptyText:SetShown(#found == 0)
     filterButton:ValidateResetState()
 end
 
--- The search or filter changed: the new list from its top.
+-- The search or filter changed: the new list from its top, with nothing hidden.
 local function RefilterList()
+    wipe(collapsed)
     RefreshList()
     scrollBox:ScrollToBegin()
 end
@@ -537,10 +580,20 @@ local function SetupPanel()
     scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 8, 0)
     scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 8, 0)
 
-    -- Insets like the quest log's list.
-    local view = CreateScrollBoxListLinearView(6, 8, 9, 6, 2)
-    view:SetElementInitializer("ForgedDungeonCompanionItemTemplate", ItemRowInit)
-    view:SetElementExtent(36)
+    -- Insets like the quest log's list; the gaps are rows of their own.
+    local view = CreateScrollBoxListLinearView(0, 8, 9, 6, 0)
+    view:SetElementFactory(function(factory, data)
+        if data.gap then
+            factory("ForgedDungeonCompanionGapTemplate")
+        elseif data.header then
+            factory("ForgedDungeonCompanionHeaderTemplate", HeaderRowInit)
+        else
+            factory("ForgedDungeonCompanionItemTemplate", ItemRowInit)
+        end
+    end)
+    view:SetElementExtentCalculator(function(_, data)
+        return data.gap or data.header and 22 or 36
+    end)
     ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, view)
     emptyText = panel:CreateFontString(nil, "ARTWORK", "GameFontDisable")
     emptyText:SetPoint("TOP", scrollBox, "TOP", 0, -40)

@@ -59,7 +59,7 @@ end
 local lootOf = {} -- [dungeon] = { entries, types }
 
 -- A dungeon's loot: entries, one per item, { item, sources = { { boss, chance } },
--- type = its lowest node in types }, and types, the filter menu's tree of
+-- type = its lowest node in types, group = its top one }, and types, the filter menu's tree of
 -- { label, order, children }. Items many bosses drop (dungeon.drops) have no
 -- sources.
 function ns.DungeonLoot(dungeon)
@@ -85,6 +85,7 @@ function ns.DungeonLoot(dungeon)
                 node.children[#node.children + 1] = child
             end
             node = child
+            entry.group = entry.group or node
         end
         entry.type = node
         return entry

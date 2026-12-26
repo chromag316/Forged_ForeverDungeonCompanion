@@ -14,7 +14,8 @@ has no window, minimap button or slash command of its own.
   reads **Dungeons > the dungeon**. Click the dungeon (or its arrow) to pick another. The list
   is in alphabetical order. Closing the map takes it back to the normal map; inside a dungeon,
   opening the map (**M**) opens the tab on the dungeon you're in.
-- The list shows everything the dungeon drops, by name. Under each item is the boss that drops it
+- The list shows everything the dungeon drops under a header for each type: weapons, armor,
+  recipes and other, by name. Click a header to hide or show its items. Under each item is the boss that drops it
   and the drop chance (or "chance unknown", for drops players have seen but the data has no chance
   for); items the whole dungeon drops say **Dungeon drop**.
 - Search by item or boss name in the box above the list. **Filter** picks item types, grouped like
